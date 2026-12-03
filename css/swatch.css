@@ -19,7 +19,8 @@
 }
 
 body.overlay-open .hover-row,
-body.about-open .hover-row {
+body.about-open .hover-row,
+body.match-open .hover-row {
   visibility: hidden;
 }
 
@@ -57,12 +58,14 @@ body.about-open .hover-row {
 }
 
 body.overlay-open .hover-leader,
-body.about-open .hover-leader {
+body.about-open .hover-leader,
+body.match-open .hover-leader {
   visibility: hidden;
 }
 
 body.overlay-open .chip.is-hover::after,
-body.about-open .chip.is-hover::after {
+body.about-open .chip.is-hover::after,
+body.match-open .chip.is-hover::after {
   opacity: 0;
 }
 

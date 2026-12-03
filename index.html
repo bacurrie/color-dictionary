@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/popup.css">
   <link rel="stylesheet" href="css/swatch.css">
   <link rel="stylesheet" href="css/combo.css">
+  <link rel="stylesheet" href="css/matcher.css">
 </head>
 <!-- Test toggle: add the class "text-top-left" to <body> to move
      the hover name under the nav (top-left of the content) and the
@@ -48,7 +49,10 @@
       <span class="size-sep" aria-hidden="true">&lt;</span>
       <button type="button" class="size-btn is-active" data-size="all" aria-pressed="true">ALL</button>
     </div>
-    <a href="#about" class="js-about">About</a>
+    <div class="footer-links">
+      <a href="#photo" class="js-match" aria-label="Match a photo">Photo</a>
+      <a href="#about" class="js-about">About</a>
+    </div>
   </footer>
 
   <svg id="hover-leader" class="hover-leader" aria-hidden="true" hidden></svg>
@@ -89,9 +93,59 @@
     </div>
   </div>
 
+  <div id="match-overlay" class="match-overlay" hidden>
+    <div class="match-backdrop js-match-close" aria-hidden="true"></div>
+    <div class="match-panel" role="dialog" aria-modal="true" aria-labelledby="match-title" tabindex="-1">
+      <div class="match-body">
+
+        <!-- ===== MATCH TEXT: edit freely below ===== -->
+        <div class="match-intro">
+          <h2 id="match-title">Match a photo</h2>
+          <p>
+            Pick a photo and the dictionary suggests the combinations closest to its
+            four most dominant colours. The photo is read on this device only; it is
+            never uploaded.
+          </p>
+        </div>
+        <!-- ===== end MATCH TEXT ===== -->
+
+        <div class="match-pickers">
+          <span class="match-file">
+            <input type="file" id="match-file" class="visually-hidden" accept="image/*">
+            <label for="match-file" class="btn">Choose photo</label>
+          </span>
+          <span class="match-file">
+            <input type="file" id="match-camera" class="visually-hidden" accept="image/*" capture="environment">
+            <label for="match-camera" class="btn">Take photo</label>
+          </span>
+        </div>
+        <p id="match-status" class="match-status" role="status" aria-live="polite"></p>
+
+        <div id="match-results" class="match-results" hidden>
+          <div class="match-area-palette">
+            <h3>Colours in the photo</h3>
+            <ol id="match-palette" class="match-palette"></ol>
+          </div>
+          <div class="match-area-list">
+            <h3 id="match-pick-title">Closest combinations</h3>
+            <div id="match-groups" role="radiogroup" aria-labelledby="match-pick-title"></div>
+          </div>
+          <div class="match-area-card">
+            <h3>Card</h3>
+            <canvas id="match-card" class="match-card" role="img" aria-label="Card preview" hidden></canvas>
+            <button type="button" id="match-save" class="match-save" disabled>Save card</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="match-close js-match-close" id="match-close">Close</button>
+    </div>
+  </div>
+
   <script src="js/data.js"></script>
   <script src="js/common.js"></script>
   <script src="js/swatches.js"></script>
   <script src="js/credits.js"></script>
+  <script src="js/matcher.js"></script>
+  <script src="js/match-ui.js"></script>
 </body>
 </html>

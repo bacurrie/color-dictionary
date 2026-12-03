@@ -1,4 +1,4 @@
-/* Site footer: size filters on the left, About on the right.
+/* Site footer: size filters on the left, Photo and About on the right.
    Top rule matches the nav. */
 
 .site-footer {
@@ -22,4 +22,28 @@
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* Photo and About links, grouped on the right. */
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  flex: 0 0 auto;
+}
+
+/* Keep 2 < 3 < 4 < ALL, Photo and About on one row on a small phone. */
+@media (max-width: 599px) {
+  .site-footer {
+    gap: 0.5rem;
+  }
+
+  .footer-links {
+    gap: 0.65rem;
+  }
+
+  .site-footer a {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+  }
 }

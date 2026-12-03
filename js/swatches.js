@@ -185,6 +185,7 @@
     return finePointer.matches
       && !document.body.classList.contains("overlay-open")
       && !document.body.classList.contains("about-open")
+      && !document.body.classList.contains("match-open")
       && !hoverFrozen
       && hoveredId
       && hoverNameEl
@@ -429,6 +430,15 @@
     history.pushState({}, "", pageUrl("combo-" + id));
     apply();
   }
+
+  /* Used by the photo matcher (js/match-ui.js): open a plate, first
+     clearing the size filter if it would hide that plate. */
+  D.openComboAnywhere = function (id) {
+    var combo = D.comboById(id);
+    if (!combo) return;
+    if (filterSize && combo.colors.length !== filterSize) setFilter(0, false);
+    openCombo(id);
+  };
 
   filterSize = sizeFromUrl();
   renderGrid();

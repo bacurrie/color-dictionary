@@ -1,0 +1,327 @@
+/* Photo matcher popup. Same frame as the other popups (see popup.css):
+   inset from the nav and footer rules, 1px white outline, and a
+   full-width Close bar along the bottom. */
+
+.match-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.match-overlay[hidden] {
+  display: none;
+}
+
+.match-backdrop {
+  position: absolute;
+  top: var(--header-bottom);
+  right: 0;
+  bottom: var(--popup-bottom);
+  left: 0;
+  pointer-events: auto;
+}
+
+.match-panel {
+  position: absolute;
+  inset: var(--popup-inset);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+.match-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--popup-outline);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Scrolling content, with --space all round. */
+.match-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+
+/* Flex children must not shrink, or the scrolling body squashes them. */
+.match-body > * {
+  flex: 0 0 auto;
+}
+
+.match-intro h2 {
+  margin: 0 0 var(--rule-gap);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.match-intro p {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.match-body h3 {
+  margin: 0 0 var(--rule-gap);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.match-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+/* The real file inputs are visually hidden; their labels look like
+   the site's buttons and show the focus ring. */
+.match-file label {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+}
+
+.match-file input:focus-visible + label {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.match-status {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* Two columns on tablet and desktop; one on mobile. */
+.match-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "palette list"
+    "card list";
+  grid-template-rows: auto 1fr;
+  gap: var(--space);
+  align-items: start;
+}
+
+.match-results[hidden] {
+  display: none;
+}
+
+.match-area-palette { grid-area: palette; min-width: 0; }
+.match-area-list { grid-area: list; min-width: 0; }
+.match-area-card { grid-area: card; min-width: 0; }
+
+/* Extracted palette */
+.match-palette {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space);
+}
+
+.match-chip {
+  min-height: 5.5rem;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--rule-strong);
+}
+
+.match-chip-hex {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.match-chip-note {
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+/* Result groups */
+.match-group + .match-group {
+  margin-top: var(--space);
+}
+
+.match-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+
+.match-item {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space);
+}
+
+.match-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  padding: 0.5rem;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.match-row:hover {
+  border-color: var(--rule-strong);
+}
+
+.match-row:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--paper-deep);
+}
+
+.match-row:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.match-bars {
+  flex: 0 0 5.25rem;
+  display: flex;
+  height: 2.15rem;
+}
+
+.match-bars span {
+  flex: 1;
+  display: block;
+}
+
+/* Marks the chosen row in browsers without :has(). */
+.match-row input:checked ~ .match-bars {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.match-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-num {
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.match-names {
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.match-none {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.match-card {
+  display: block;
+  width: min(100%, 18rem);
+  height: auto;
+  margin-bottom: var(--space);
+  border: 1px solid var(--rule-strong);
+}
+
+.match-card[hidden] {
+  display: none;
+}
+
+.match-save {
+  padding: 0.7rem 1.1rem;
+}
+
+.match-save:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.match-save:disabled:hover {
+  background: none;
+  color: inherit;
+  border-color: var(--rule-strong);
+}
+
+/* Full-width Close bar, as in the colour and combination popups. */
+.match-close {
+  position: relative;
+  flex: 0 0 var(--close-bar-height);
+  width: 100%;
+  height: var(--close-bar-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 7;
+}
+
+.match-close:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.match-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+
+/* Keep in sync with --popup-full-max and --mobile-max. */
+@media (max-width: 720px) {
+  .match-results {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "palette"
+      "list"
+      "card";
+    grid-template-rows: none;
+  }
+
+  .match-card {
+    width: min(100%, 16rem);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .match-file label,
+  .match-save,
+  .match-view {
+    min-height: 2.75rem;
+  }
+}
+
+.match-view {
+  flex: 0 0 auto;
+  padding: 0 0.9rem;
+}

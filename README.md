@@ -6,7 +6,7 @@ An offline static site for Sanzo Wada’s 1933 dictionary: **159 named colours**
 
 Double-click `index.html`, or open that file from a browser. Everything lives in this folder — there is no build step, and nothing is fetched from the internet.
 
-The homepage is a single grid of all 159 colours, sized to fit the window without scrolling on desktop and tablet. On narrow (mobile) screens the grid column may scroll; the title and the footer stay in view. Hover a swatch to see its name on the left of the band just above the footer. On a desktop pointer, the swatch also gets a 1px white frame and a straight leader line from the bottom-centre of the swatch to the centre of the name, each colour at a slightly different angle. The line stops just short of the letters. The line and frame are not shown on touch or phone, and they clear with the name when you click, when a popup is open, or when the pointer leaves the grid. Click a colour to copy its hex and open a panel of every plate that uses it (Esc or Close to dismiss); the hover name clears on click and stays clear after the panel closes until you move onto a swatch again. Compact 2 < 3 < 4 < ALL controls live on the left of the footer (About stays on the right) and filter the grid to colours that appear in combinations of that size; the panel lists only those plates. The choice is kept in `?size=2` (or 3 or 4). A plate can also be opened directly at `index.html#combo-46`. Colours are addressable as `#color-12` (book order, 1–159) or `#color-burnt-sienna`. Older `swatches.html` links still work: that file redirects to `index.html` and keeps `?size=` and the `#` hash.
+The homepage is a single grid of all 159 colours, sized to fit the window without scrolling on desktop and tablet. On narrow (mobile) screens the grid column may scroll; the title and the footer stay in view. Hover a swatch to see its name on the left of the band just above the footer. On a desktop pointer, the swatch also gets a 1px white frame and a straight leader line from the bottom-centre of the swatch to the centre of the name, each colour at a slightly different angle. The line stops just short of the letters. The line and frame are not shown on touch or phone, and they clear with the name when you click, when a popup is open, or when the pointer leaves the grid. Click a colour to copy its hex and open a panel of every plate that uses it (Esc or Close to dismiss); the hover name clears on click and stays clear after the panel closes until you move onto a swatch again. Compact 2 < 3 < 4 < ALL controls live on the left of the footer (Photo and About stay on the right) and filter the grid to colours that appear in combinations of that size; the panel lists only those plates. The choice is kept in `?size=2` (or 3 or 4). A plate can also be opened directly at `index.html#combo-46`. Colours are addressable as `#color-12` (book order, 1–159) or `#color-burnt-sienna`. Older `swatches.html` links still work: that file redirects to `index.html` and keeps `?size=` and the `#` hash.
 
 On the grid, click a colour to copy its hex and open its plates. Inside a combination plate (`#combo-N`), copying is only through the Copy hex and Copy values buttons. Copy values copies a single line:
 
@@ -43,6 +43,39 @@ python3 scripts/build-data.py
 ## Editing the About text
 
 Open `index.html` and find the block marked `ABOUT TEXT`. That is the About panel, written as ordinary HTML (`h2`, `p`, `a`, `em`, `ul` / `li`). Edit the text between the start and end comments; there is no build step, and the same wording appears whether you double-click the file or serve the folder.
+
+## Match a photo
+
+The **Photo** link in the footer (next to About) opens a popup in the same frame as the others. Choose a photo (or, on a phone, take one) and the site lists the dictionary combinations closest to its colours. Everything happens in the page: the photo is read, shrunk and measured locally, nothing is uploaded, and no network is used (it works offline like the rest of the site). The popup text lives in `index.html` between the `MATCH TEXT` comments.
+
+**How it works** (`js/matcher.js`, about 380 lines, no dependencies):
+
+1. The photo is shrunk to at most 200px on its longest side. Pixels that are mostly transparent are ignored.
+2. Colours are counted into coarse RGB buckets, then **k-means** (k = 4) groups those buckets in CIELAB, so “close” means “looks alike”. Starting centres are chosen deterministically (heaviest bucket first, then heavy-and-far), so the same photo always gives the same four colours. Each cluster’s colour is the average of its pixels, and its **share** is the fraction of the photo it covers.
+3. Every combination is scored against those colours with **CIEDE2000**. The photo’s colours are paired one-to-one with the combination’s colours; every pairing is tried (24 for a four-colour combination) and the cheapest kept. The cost is the average colour difference, weighted by each photo colour’s share. A 2- or 3-colour combination matches only some of the photo’s colours and may choose which; each colour it leaves out adds a penalty in proportion to its share, so the big colours win.
+4. The popup shows the four extracted colours, then the top three combinations of 4, 3 and 2 colours, each with a “fit” percentage (100% means identical). 2- and 3-colour combinations only appear if they are a close match.
+
+The dictionary’s own Lab values are D50 print data, so the matcher recomputes Lab (D65) from the sRGB hex of both the photo and the dictionary, using one formula.
+
+Pick a row to choose that combination for the card; **Open** shows the usual combination popup. Reopen the Photo popup and your last results are still there until you choose another photo.
+
+**Save card.** A 1080 × 1350 PNG with the photo, the chosen combination’s swatches with names and hex values, and the combination number, in Courier on the slate theme. On phones with the Web Share API it opens the share sheet (choose “Save Image” to put it in Photos); everywhere else it downloads `color-card-combination-N.png`. The card carries a small credit line, “Data: colorcombinations.org, CC BY 4.0. Sanzo Wada, 1933.”, because it prints names and hex values from that CC BY 4.0 data. It does not use or print the mattdesl data, and it does not mention Seigensha.
+
+**Knobs.** At the top of `js/matcher.js` (`SETTINGS`):
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `sampleMax` | `200` | Longest side, in px, the photo is shrunk to before counting colours. |
+| `alphaMin` | `128` | Pixels with less opacity (0–255) are ignored. |
+| `paletteSize` | `4` | How many dominant colours to extract. |
+| `binBits` | `5` | Bits per channel for the colour buckets (32 levels each). |
+| `maxIterations` | `16` | Cap on k-means rounds. |
+| `resultsPerSize` | `3` | Results listed for each combination size. |
+| `maxDeltaESmall` | `25` | 2- and 3-colour combinations are listed only if their average CIEDE2000 difference is at most this. Lower is pickier. |
+| `dropPenalty` | `20` | Cost, in ΔE, of leaving out a photo colour (scaled by its share). Higher favours combinations that use more of the photo. |
+| `zeroFitDeltaE` | `50` | The colour difference shown as 0% fit. |
+
+At the top of `js/match-ui.js`: `CARD` (card size, margin, gap, photo height, font and credit line) and `PHOTO_MAX` (the size of the copy of the photo kept for the card). The card takes its colours from `--paper`, `--ink` and `--ink-soft` in `css/base.css`. The popup uses `--space`, `--close-bar-height` and the popup inset like the other popups; its own styles are in `css/matcher.css`.
 
 ## Typeface
 
@@ -103,15 +136,18 @@ index.html          Colour grid (homepage), colour plates, combination permalink
 swatches.html       Redirects to index.html, keeping ?size= and #hash
 css/base.css        Shared tokens, typography, resets
 css/nav.css         Site header and title
-css/footer.css      Footer rule, size filters (left) and About (right)
+css/footer.css      Footer rule, size filters (left), Photo and About (right)
 css/body.css        Page shell
 css/popup.css       Colour popup, #combo-N frame, About
 css/swatch.css      Colour grid, hover-name band, size-filter buttons
 css/combo.css       Combination plate bands, copy buttons, popup strips
+css/matcher.css     Photo matcher popup
 js/data.js          Embedded dataset (no fetch)
 js/common.js
 js/swatches.js
 js/credits.js       About panel (open, close, and focus)
+js/matcher.js       Photo matcher maths: dominant colours, CIEDE2000, matching
+js/match-ui.js      Photo matcher popup and the saved card
 sw.js               Optional; used only over http(s)
 manifest.webmanifest
 fonts/              EB Garamond
