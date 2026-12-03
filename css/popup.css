@@ -144,6 +144,12 @@
   align-items: flex-start;
 }
 
+/* Test toggle: colour name, values, and copy buttons sit at the
+   top-left of the swatch instead of the bottom-left. */
+body.text-top-left .color-stage {
+  justify-content: flex-start;
+}
+
 .color-meta {
   padding: var(--space);
   max-width: 36rem;

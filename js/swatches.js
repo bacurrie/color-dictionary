@@ -16,6 +16,13 @@
   var lastFocus = null;
   var filterSize = 0; /* 0 = all, else 2, 3, or 4 */
 
+  /* On tablet/desktop, combination lists with this many plates or
+     fewer render as a single column; longer lists use
+     --combo-list-columns (2). 6 is the median number of plates
+     per colour, and a single column of six still reads as a list
+     rather than a sparse two-column grid. */
+  var ONE_COLUMN_MAX = 6;
+
   var colorSizes = {};
   D.DATA.combinations.forEach(function (combo) {
     var n = combo.colors.length;
@@ -218,8 +225,9 @@
     return tmin;
   }
 
-  /* One straight leader from the swatch's top-center toward the
-     centre of the hover name. The angle is only those two points.
+  /* One straight leader from the swatch's bottom-center toward the
+     centre of the hover name (now below the grid). The angle is
+     only those two points.
      The line stops --hover-leader-gap short of the name box, measured
      along the line, so it does not run through the letters. */
   function syncHoverChrome() {
@@ -250,7 +258,10 @@
     if (isNaN(gap)) gap = 4;
 
     var sx = chipR.left + chipR.width / 2;
-    var sy = chipR.top;
+    /* Default: the name sits below the grid, so the line leaves
+       the swatch's bottom-centre. If the name is above the swatch
+       (the text-top-left test toggle), leave from the top-centre. */
+    var sy = (nameR.bottom < chipR.top) ? chipR.top : chipR.bottom;
     var lx = nameR.left + nameR.width / 2;
     var ly = nameR.top + nameR.height / 2;
     var dx = lx - sx;
@@ -345,7 +356,8 @@
       "</span></div></div>" +
       '<div class="combo-strip">' +
       "<h2>" + heading + "</h2>" +
-      '<div class="mini-grid">' + combos.map(function (c) { return D.renderMiniPlate(c, { compact: true }); }).join("") + "</div>" +
+      '<div class="mini-grid"' + (combos.length <= ONE_COLUMN_MAX ? ' data-cols="1"' : "") + '>' +
+      combos.map(function (c) { return D.renderMiniPlate(c, { compact: true }); }).join("") + "</div>" +
       "</div></div>";
     setSelectedChip(color.id);
     document.title = color.name + " — A Dictionary of Color Combinations";

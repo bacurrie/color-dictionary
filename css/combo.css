@@ -195,6 +195,10 @@
   padding: 0;
 }
 
+.overlay.is-color .mini-grid[data-cols="1"] {
+  grid-template-columns: 1fr;
+}
+
 .overlay.is-color .mini-plate {
   width: 100%;
 }
