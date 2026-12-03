@@ -1,4 +1,5 @@
-/* Site footer: About link on the right, with a top rule matching the nav. */
+/* Site footer: size filters on the left, About on the right.
+   Top rule matches the nav. */
 
 .site-footer {
   position: relative;
@@ -6,7 +7,9 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
   padding: var(--rule-gap) var(--page-right) var(--page-bottom) var(--page-left);
   border-top: 1px solid var(--rule);
   background: var(--paper);
@@ -14,6 +17,7 @@
 }
 
 .site-footer a {
+  flex: 0 0 auto;
   font-family: var(--sans);
   font-size: 0.7rem;
   letter-spacing: 0.12em;

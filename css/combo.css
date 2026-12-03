@@ -195,45 +195,32 @@
   outline-offset: 2px;
 }
 
-/* Mobile: every combination is a 1×N stack of equal-height bars.
-   The bar height is one quarter of the space above the Close bar,
-   so 2-, 3- and 4-colour plates stay consistent and shorter
-   plates do not stretch. The popup sits under the nav rule and
-   grows with the number of colours; it scrolls if needed. */
+/* Mobile: every combination is a 1×N stack. The panel always
+   fills the space between the nav and footer rules; the bars
+   share the area above the Close bar equally, so 2- and
+   3-colour plates have taller bars than a 4-colour plate. */
 @media (max-width: 720px) {
   .overlay.is-combo .swatch-meta {
     display: none;
-  }
-
-  .overlay.is-combo .overlay-panel {
-    top: var(--popup-top);
-    right: var(--popup-right);
-    bottom: auto;
-    left: var(--popup-left);
-    height: auto;
-    max-height: var(--popup-span);
-    overflow: auto;
-  }
-
-  .overlay.is-combo #overlay-body {
-    flex: 0 1 auto;
-    height: auto;
-  }
-
-  .overlay.is-combo .plate,
-  .overlay.is-combo .plate-swatches {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
   }
 
   .overlay.is-combo .plate-swatches[data-count="2"],
   .overlay.is-combo .plate-swatches[data-count="3"],
   .overlay.is-combo .plate-swatches[data-count="4"] {
     grid-template-columns: 1fr;
-    grid-template-rows: none;
     min-height: 0;
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="2"] {
+    grid-template-rows: repeat(2, 1fr);
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="3"] {
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="4"] {
+    grid-template-rows: repeat(4, 1fr);
   }
 
   .overlay.is-combo .plate-swatches[data-count="3"] .swatch:last-child {
@@ -241,8 +228,8 @@
   }
 
   .overlay.is-combo .swatch {
-    height: var(--combo-bar-height);
-    min-height: var(--combo-bar-height);
+    min-height: 0;
+    height: auto;
     padding-bottom: 1.2rem;
   }
 }

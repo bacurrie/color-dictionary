@@ -48,9 +48,9 @@
      --page-right) are the space from the window edges to the first
      and last elements. Each edge has its own value.
 
-     --space is the one gap between elements: nav rule to filters,
-     filters to grid, grid to footer rule, and the matching gaps
-     inside popups.
+     --space is the one gap between elements: nav rule to the
+     hover-name band, that band to the grid, grid to the footer
+     rule, and the matching gaps inside popups.
      ------------------------------------------------------------------ */
 
   /* Outer page margins. Change each edge independently. */
@@ -117,13 +117,8 @@
 
   /* Available height between the nav and footer rules. JS sets a
      whole-pixel value after measuring; this is the first-paint
-     fallback. */
+     fallback. Colour and combination popups both fill this span. */
   --popup-span: calc(100vh - var(--popup-top) - var(--popup-bottom));
-
-  /* Mobile combination bars. Four of these plus the Close bar
-     fill --popup-span. 2- and 3-colour plates use the same
-     height, so those popups are shorter. */
-  --combo-bar-height: calc((var(--popup-span) - var(--close-bar-height)) / 4);
 
   /* Breakpoints (CSS cannot use these in @media; keep the queries in
      sync if you change them). JS reads --mobile-max. */

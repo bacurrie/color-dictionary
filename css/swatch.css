@@ -20,23 +20,22 @@ body.about-open .hover-row {
   visibility: hidden;
 }
 
+/* Name sits on the left of the hover band, at the page margin.
+   min-height keeps the band from jumping when the name is empty. */
 .hover-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  text-align: center;
+  text-align: left;
   min-width: 0;
+  max-width: 100%;
   pointer-events: none;
   z-index: 11;
 }
 
 /* Leader line from a hovered swatch up to the name. Pointer events
-   stay off so it never blocks the grid or filters. */
+   stay off so it never blocks the grid or the footer filters. */
 .hover-leader {
   position: fixed;
   inset: 0;
@@ -81,11 +80,9 @@ body.about-open .chip.is-hover::after {
   z-index: 11;
   display: flex;
   align-items: center;
+  flex: 0 1 auto;
+  min-width: 0;
   gap: 0.05rem;
-}
-
-.size-filter-spacer {
-  display: none;
 }
 
 .size-btn {
@@ -118,6 +115,7 @@ body.about-open .chip.is-hover::after {
   font-style: italic;
   font-size: 1.35rem;
   line-height: 1.15;
+  min-height: 1.15em;
   overflow-wrap: break-word;
 }
 
