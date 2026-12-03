@@ -70,6 +70,10 @@ body.about-open .chip.is-hover::after {
   .hover-leader {
     display: none !important;
   }
+
+  .hover-label {
+    visibility: hidden;
+  }
 }
 
 .size-filter {
@@ -114,6 +118,7 @@ body.about-open .chip.is-hover::after {
   font-style: italic;
   font-size: 1.35rem;
   line-height: 1.15;
+  overflow-wrap: break-word;
 }
 
 .swatch-grid-wrap {
