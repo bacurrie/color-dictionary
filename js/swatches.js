@@ -191,17 +191,35 @@
     }
   }
 
-  /* Snap to a device pixel so a 1px stroke stays crisp. Odd widths
-     sit on the .5 offset; even widths sit on whole pixels. */
-  function snap(n, width) {
-    var w = width || 1;
-    return Math.round(n) + (w % 2 ? 0.5 : 0);
+  /* Distance along the ray (ax, ay) + t*(ux, uy) at which it first
+     enters the axis-aligned rectangle, or -1 if it misses. */
+  function rayEnter(ax, ay, ux, uy, rect) {
+    var tmin = 0;
+    var tmax = Infinity;
+    if (Math.abs(ux) < 1e-9) {
+      if (ax < rect.left || ax > rect.right) return -1;
+    } else {
+      var tx1 = (rect.left - ax) / ux;
+      var tx2 = (rect.right - ax) / ux;
+      tmin = Math.max(tmin, Math.min(tx1, tx2));
+      tmax = Math.min(tmax, Math.max(tx1, tx2));
+    }
+    if (Math.abs(uy) < 1e-9) {
+      if (ay < rect.top || ay > rect.bottom) return -1;
+    } else {
+      var ty1 = (rect.top - ay) / uy;
+      var ty2 = (rect.bottom - ay) / uy;
+      tmin = Math.max(tmin, Math.min(ty1, ty2));
+      tmax = Math.min(tmax, Math.max(ty1, ty2));
+    }
+    if (tmax < tmin) return -1;
+    return tmin;
   }
 
-  /* Orthogonal leader: a vertical from the swatch up to the gutter
-     under the name row, a horizontal along that gutter, then a short
-     vertical up to the name. If the swatch sits under the name, the
-     horizontal collapses and the line is a single vertical. */
+  /* One straight leader from the swatch's top-center toward the
+     centre of the hover name. The angle is only those two points.
+     The line stops --hover-leader-gap short of the name box, measured
+     along the line, so it does not run through the letters. */
   function syncHoverChrome() {
     if (!hoverEffectOn()) {
       clearHoverChrome();
@@ -226,41 +244,33 @@
     }
 
     var styles = getComputedStyle(document.documentElement);
-    var width = parseFloat(styles.getPropertyValue("--hover-line-width")) || 1;
     var gap = parseFloat(styles.getPropertyValue("--hover-leader-gap"));
     if (isNaN(gap)) gap = 4;
 
     var sx = chipR.left + chipR.width / 2;
     var sy = chipR.top;
     var lx = nameR.left + nameR.width / 2;
-    var ly = nameR.bottom + gap;
-    if (ly >= sy - 1) {
+    var ly = nameR.top + nameR.height / 2;
+    var dx = lx - sx;
+    var dy = ly - sy;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1) {
       hoverLeader.setAttribute("hidden", "");
       while (hoverLeader.firstChild) hoverLeader.removeChild(hoverLeader.firstChild);
       return;
     }
-
-    var row = document.querySelector(".hover-row");
-    var railY;
-    if (row) {
-      var rowR = row.getBoundingClientRect();
-      var padBottom = parseFloat(getComputedStyle(row).paddingBottom) || 0;
-      railY = rowR.bottom - padBottom / 2;
-    } else {
-      railY = (ly + sy) / 2;
+    var ux = dx / len;
+    var uy = dy / len;
+    var tEnter = rayEnter(sx, sy, ux, uy, nameR);
+    var tEnd = (tEnter < 0 ? len : tEnter) - gap;
+    if (tEnd < 1) {
+      hoverLeader.setAttribute("hidden", "");
+      while (hoverLeader.firstChild) hoverLeader.removeChild(hoverLeader.firstChild);
+      return;
     }
-    if (railY <= ly || railY >= sy) railY = (ly + sy) / 2;
-
-    var sxS = snap(sx, width);
-    var syS = snap(sy, width);
-    var lxS = snap(lx, width);
-    var lyS = snap(ly, width);
-    var railS = snap(railY, width);
-    var underLabel = sx >= nameR.left && sx <= nameR.right;
-    var d = underLabel
-      ? "M " + sxS + " " + syS + " L " + sxS + " " + lyS
-      : "M " + sxS + " " + syS + " L " + sxS + " " + railS +
-        " L " + lxS + " " + railS + " L " + lxS + " " + lyS;
+    var ex = sx + ux * tEnd;
+    var ey = sy + uy * tEnd;
+    var d = "M " + sx + " " + sy + " L " + ex + " " + ey;
 
     var vw = window.innerWidth;
     var vh = window.innerHeight;

@@ -51,9 +51,8 @@ body.about-open .hover-row {
   stroke: var(--hover-line);
   stroke-width: var(--hover-line-width);
   fill: none;
-  stroke-linejoin: miter;
-  stroke-linecap: square;
-  shape-rendering: crispEdges;
+  stroke-linecap: butt;
+  shape-rendering: geometricPrecision;
   vector-effect: non-scaling-stroke;
 }
 
