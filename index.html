@@ -55,10 +55,37 @@
     </div>
   </div>
 
+  <div id="about-overlay" class="about-overlay" hidden>
+    <div class="about-backdrop js-about-close" aria-hidden="true"></div>
+    <div class="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1">
+      <button type="button" class="about-close js-about-close" aria-label="Close">Close</button>
+
+      <!-- ===== ABOUT TEXT: edit freely below ===== -->
+      <div class="about-body">
+        <h2 id="about-title">About</h2>
+        <p>
+          An offline companion to Sanzo Wada’s <em>A Dictionary of Color Combinations</em>
+          (1933, six volumes). Modern reprint: Seigensha Art Publishing, 2010.
+        </p>
+        <p>
+          This site is an independent reference and is not affiliated with, endorsed by,
+          or connected to Seigensha Art Publishing or the Wada estate.
+        </p>
+        <p>
+          Data: <a href="https://colorcombinations.org/data/">The Dictionary of Color Combinations</a>
+          (colorcombinations.org), CC BY 4.0. CMYK, Lab, and volume order from
+          <a href="https://github.com/mattdesl/dictionary-of-colour-combinations">mattdesl/dictionary-of-colour-combinations</a>
+          (MIT). Copyright (c) 2020 Matt DesLauriers.
+        </p>
+      </div>
+      <!-- ===== end ABOUT TEXT ===== -->
+
+    </div>
+  </div>
+
   <script src="js/data.js"></script>
   <script src="js/common.js"></script>
   <script src="js/swatches.js"></script>
-  <script src="js/markdown.js"></script>
   <script src="js/credits.js"></script>
 </body>
 </html>
