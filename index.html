@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" class="page-swatches">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#3f4a55">
+  <meta name="description" content="All 159 colours from Sanzo Wada's 1933 dictionary, and the 348 combinations that use them.">
+  <title>A Dictionary of Color Combinations</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/footer.css">
+  <link rel="stylesheet" href="css/body.css">
+  <link rel="stylesheet" href="css/popup.css">
+  <link rel="stylesheet" href="css/swatch.css">
+  <link rel="stylesheet" href="css/combo.css">
+</head>
+<body class="page-swatches">
+  <a class="skip" href="#swatch-grid">Skip to swatches</a>
+  <header class="site-header">
+    <a class="wordmark" href="index.html">A Dictionary of Color Combinations</a>
+  </header>
+
+  <main class="swatch-main">
+    <div class="hover-row">
+      <div class="size-filter" role="group" aria-label="Combination size">
+        <button type="button" class="size-btn" data-size="2" aria-pressed="false">2</button>
+        <button type="button" class="size-btn" data-size="3" aria-pressed="false">3</button>
+        <button type="button" class="size-btn" data-size="4" aria-pressed="false">4</button>
+        <button type="button" class="size-btn is-active" data-size="all" aria-pressed="true">All</button>
+      </div>
+      <div class="hover-label" id="hover-label" aria-live="polite">
+        <span class="hover-name" id="hover-name"></span>
+        <span class="hover-hex" id="hover-hex"></span>
+      </div>
+      <div class="size-filter-spacer" aria-hidden="true"></div>
+    </div>
+    <div class="swatch-grid-wrap">
+      <div id="swatch-grid" class="swatch-grid" role="list"></div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <a href="#about" class="js-about">About</a>
+  </footer>
+
+  <div id="overlay" class="overlay" hidden>
+    <div class="overlay-backdrop js-clear" aria-hidden="true"></div>
+    <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="overlay-title" tabindex="-1">
+      <button type="button" class="overlay-close js-clear" id="overlay-close" aria-label="Close">Close</button>
+      <div id="overlay-body"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/swatches.js"></script>
+  <script src="js/credits.js"></script>
+</body>
+</html>

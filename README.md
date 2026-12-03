@@ -1,0 +1,110 @@
+# A Dictionary of Color Combinations
+
+An offline static site for Sanzo Wada’s 1933 dictionary: **159 named colours** and **348 combinations**. Open it without a network connection.
+
+## How to open
+
+Double-click `index.html`, or open that file from a browser. Everything lives in this folder — there is no build step, and nothing is fetched from the internet.
+
+The homepage is a single grid of all 159 colours, sized to fit the window without scrolling on desktop and tablet. On narrow (mobile) screens the grid column may scroll; the title and the About footer stay in view. Hover a swatch to see its name and hex at the top of the page. Click a colour to copy its hex and open a panel of every plate that uses it (Esc or Close to dismiss). Compact 2 / 3 / 4 / All controls filter the grid to colours that appear in combinations of that size, and the panel lists only those plates; the choice is kept in `?size=2` (or 3 or 4). A plate can also be opened directly at `index.html#combo-46`. Colours are addressable as `#color-12` (book order, 1–159) or `#color-burnt-sienna`. Older `swatches.html` links still work: that file redirects to `index.html` and keeps `?size=` and the `#` hash.
+
+On the grid, click a colour to copy its hex and open its plates. Inside a combination plate (`#combo-N`), copying is only through the Copy hex and Copy values buttons. Copy values copies a single line:
+
+```
+Burnt Sienna — #AE5224 — RGB 174, 82, 36 — CMYK 22, 76, 100, 15 — Lab 46.4, 36.2, 43.8
+```
+
+A short “Copied” notice appears when it works. On `file://`, some browsers block the Clipboard API; the site then falls back to a hidden textarea and `document.execCommand('copy')`.
+
+Optional: if you serve the folder over `http` (for example `python3 -m http.server` in this directory), a service worker and `manifest.webmanifest` let you install it as a small app and keep using it offline. That install path is not available when the file is opened directly.
+
+## Data and credit
+
+The About panel — opened from the About link on the right of the footer — carries the same credits.
+
+Sanzo Wada, *A Dictionary of Color Combinations*, 1933 (six volumes). The 1933 plates are in the public domain by age, according to [colorcombinations.org/copyright](https://colorcombinations.org/copyright/). The modern Seigensha reprint (2010) is under copyright; this site does not copy its scans or text. This project is not affiliated with, endorsed by, or connected to Seigensha Art Publishing or the Wada estate.
+
+Plate titles, colour names, hex and RGB come from the bulk CSVs at [colorcombinations.org/data](https://colorcombinations.org/data/) (CC BY 4.0). When citing or reusing, please attribute colorcombinations.org. Suggested form: `Data: [The Dictionary of Color Combinations](https://colorcombinations.org/data/) (colorcombinations.org), CC BY 4.0.` Their [copyright](https://colorcombinations.org/copyright/) and [terms](https://colorcombinations.org/terms/) pages allow personal and commercial use of palette hex values, colour names, and export formats; do not republish their written editorial content or design in bulk.
+
+- `source-data/palettes.csv` — 378 palettes; this site uses the **348** Sanzo Wada plates (`wada-001` … `wada-348`)
+- `source-data/colors.csv` — 210 named colours; this site uses the **159** that appear in those plates
+- `source-data/collections.csv` — downloaded with the others, not used here
+
+CMYK, Lab (D50), and the six-volume swatch order come from [mattdesl/dictionary-of-colour-combinations](https://github.com/mattdesl/dictionary-of-colour-combinations) (`source-data/colors-mattdesl.json`, MIT), which colorcombinations.org also credits. Hex values match between the two sources. Two name spellings were normalised to the colorcombinations.org forms: “Eugenia Red A/B” (for “Eugenia Red | A/B”) and “Calamine Blue” (for “Calamine BLue”).
+
+The thirty extra editorial palettes on colorcombinations.org are not part of the 1933 book and are not included.
+
+To rebuild `js/data.js` after updating the files in `source-data/`:
+
+```
+python3 scripts/build-data.py
+```
+
+## Typeface
+
+The interface uses Courier (`Courier, "Courier New", monospace`). A local copy of [EB Garamond](https://github.com/georgd/EB-Garamond) (SIL Open Font License; see `fonts/OFL.txt`) remains in `fonts/` but is not applied.
+
+## Tweaking the layout
+
+All layout knobs live together at the top of `:root` in `css/base.css`. The page uses a simple grid system:
+
+- **Page margins** (`--page-top`, `--page-bottom`, `--page-left`, `--page-right`) are the space from each window edge to the first or last element. Each edge has its own value, so you can change one side without touching the others.
+- **`--space`** is the one gap *between* elements: the nav underline to the filters, the filters to the grid, and the grid to the footer line. The colour-to-combos gap and the Close-button inset in a popup follow `--space` as well.
+
+`--popup-top` follows `--header-bottom` (the measured bottom of `.site-header`, including its underline, set in `js/common.js`). `--popup-bottom` is measured the same way from the top of `.site-footer` (including its top rule). Every popup meets those two rules with no gap, so the title and the About footer stay visible and clickable. `--popup-inset` is derived from those measurements plus snapped `--popup-left` and `--popup-right` (which follow the page margins). Prefer editing the page margins rather than `--popup-inset` itself. `--popup-outline` is the colour of the 1px frame drawn on top of every popup (colour, `#combo-N`, and About).
+
+On viewports narrower than `--mobile-max` (599px), the stylesheet itself reduces the page margins and `--space`. Below `--popup-full-max` (640px), popups keep their inset between the nav and footer rules (they no longer go full-bleed). Those two pixel values are also written in the `@media` queries (CSS cannot read custom properties in `@media`); if you change the variables, update the queries to match. The swatches-page script reads `--mobile-max` and `--swatch-min-chip`.
+
+| Variable | File, line | Default | What it controls | Safe range |
+| --- | --- | --- | --- | --- |
+| `--slate` | `css/base.css` 31 | `#3f4a55` | Page background. `--paper` follows this. | Any mid-dark grey; check white text contrast. |
+| `--ink` | `css/base.css` 34 | `#f4f6f7` | UI text (header, filters, footer, About, chrome). Colour-field text still uses luminance contrast. Also used as `--popup-outline`. | Light values on the slate background. |
+| `--page-top` | `css/base.css` 57 | `clamp(1.75rem, 6.5vh, 4rem)` | Space from the top of the window to the site title. | About `0.75rem`–`5rem`, or `4vh`–`10vh`. Larger values make the header taller and push popups down. |
+| `--page-bottom` | `css/base.css` 58 | `clamp(1.25rem, 4.5vh, 3rem)` | Space from the About footer text to the bottom of the window. | About `0.75rem`–`5rem`, or `3vh`–`8vh`. |
+| `--page-left` | `css/base.css` 59 | `clamp(1.75rem, 6vw, 5rem)` | Left inset of the header, filters, colour grid, and popups. | About `1rem`–`8rem`, or `4vw`–`10vw`. Too large and the 159 chips get cramped. |
+| `--page-right` | `css/base.css` 60 | `clamp(1.75rem, 6vw, 5rem)` | Right inset, independent of `--page-left`. Same default. | Same as `--page-left`. |
+| `--space` | `css/base.css` 63 | `clamp(0.75rem, 2.25vh, 1.35rem)` | The one gap between elements: nav rule → filters, filters → grid, grid → footer rule. Also the colour-to-combos gap and the Close inset in popups. | About `0.5rem`–`2.5rem`, or `1.5vh`–`4vh`. Larger values shrink the grid. |
+| `--rule-gap` | `css/base.css` 66 | `0.5rem` | Space between the header/footer text and its rule. | `0.25rem`–`1rem`. |
+| `--header-bottom` | `css/base.css` 69 | measured (fallback `5.5rem`) | Bottom of `.site-header`, in pixels, set by `js/common.js` on load and resize. | Leave this to the script. |
+| `--footer-top` | `css/base.css` 70 | measured (fallback `4.5rem`) | Top of `.site-footer` (the footer rule), set by the same script. | Leave this to the script. |
+| `--popup-top` | `css/base.css` 76 | `var(--header-bottom)` | Top edge of every popup: flush with the nav underline. | Prefer leaving it derived. |
+| `--popup-bottom` | `css/base.css` 71 | measured (JS, whole pixels) | Bottom inset of every popup: flush with the footer rule. | Leave this to the script. |
+| `--popup-left` | `css/base.css` 72 | measured (follows `--page-left`) | Left inset of popups, snapped to a whole pixel by `js/common.js`. | Leave this to the script; change `--page-left` instead. |
+| `--popup-right` | `css/base.css` 73 | measured (follows `--page-right`) | Right inset of popups, snapped the same way. | Leave this to the script; change `--page-right` instead. |
+| `--popup-inset` | `css/base.css` 81 | `var(--popup-top) var(--popup-right) var(--popup-bottom) var(--popup-left)` | Size and position of the colour, combination, and About popups. | Prefer changing the page margins. |
+| `--popup-outline` | `css/base.css` 85 | `var(--ink)` | Colour of the 1px frame on every popup. Painted on a `::after` above the colour field and combo plate so they cannot cover it. | Leave as `var(--ink)`, or any light value. |
+| `--swatch-grid-gap` | `css/base.css` 88 | `2px` | Gap between chips on the colour grid (CSS and the layout script). | `0`–`8px`. Larger gaps make chips smaller; the desktop grid still tries to fit all 159 without scrolling. |
+| `--swatch-min-chip` | `css/base.css` 91 | `36px` | Target chip width the script uses to pick a column count on mobile. | `24px`–`48px`. Only affects narrow screens. |
+| `--combo-box-gap` | `css/base.css` 94 | `var(--space)` | Space between the colour field and the combos area in the colour popup. Follows `--space`. The combos box uses the page background (`--paper`). | Prefer leaving it as `var(--space)`. |
+| `--combo-strip-height` | `css/base.css` 97 | `2.15rem` | Height of each compact combination strip in the colour popup. | `1.5rem`–`3rem`. One colour (Black) has 23 combinations, so tall strips wrap sooner. |
+| `--combo-strip-width` | `css/base.css` 98 | `5.25rem` | Width of each compact combination strip. | `3.5rem`–`8rem`. Same wrapping caution as height. |
+| `--combo-strip-gap` | `css/base.css` 99 | `0.35rem` | Gap between those strips. | `0.15rem`–`0.75rem`. |
+| `--close-inset` | `css/base.css` 102 | `var(--space)` | Offset of every Close button from the bottom-right of its panel. Follows `--space`. | Prefer leaving it as `var(--space)`. |
+| `--mobile-max` | `css/base.css` 106 | `599px` | Below this width the colour grid may scroll, and page margins shrink. Also read by `js/swatches.js`. | Update the `@media (max-width: 599px)` queries to the same number. |
+| `--popup-full-max` | `css/base.css` 107 | `640px` | Below this width the popup shadow is dropped; panels still start below the nav and stop at the footer. | Update the `@media (max-width: 640px)` queries to the same number. |
+
+On viewports narrower than 599px, `--page-top`, `--page-bottom`, `--page-left`, `--page-right`, and `--space` shrink to `0.85rem`, `0.85rem`, `1.1rem`, `1.1rem`, and `0.75rem` (`css/base.css` 113–117).
+
+## File layout
+
+```
+index.html          Colour grid (homepage), colour plates, combination permalinks
+swatches.html       Redirects to index.html, keeping ?size= and #hash
+css/base.css        Shared tokens, typography, resets
+css/nav.css         Site header and title
+css/footer.css      About footer (right-aligned) and its top rule
+css/body.css        Page shell
+css/popup.css       Colour popup, #combo-N frame, About
+css/swatch.css      Colour grid, hover row, size filter
+css/combo.css       Combination plate bands, copy buttons, popup strips
+js/data.js          Embedded dataset (no fetch)
+js/common.js
+js/swatches.js
+js/credits.js       About panel and credits
+sw.js               Optional; used only over http(s)
+manifest.webmanifest
+fonts/              EB Garamond
+icons/              App icons
+source-data/        Downloaded CSVs and colors.json
+scripts/build-data.py
+```

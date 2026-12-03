@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Redirecting…</title>
+  <script>
+    (function () {
+      var dest = new URL("index.html", location.href);
+      dest.search = location.search || "";
+      dest.hash = location.hash || "";
+      location.replace(dest.href);
+    })();
+  </script>
+</head>
+<body>
+  <p>This page has moved to the homepage. <a id="fallback" href="index.html">Continue</a></p>
+  <script>
+    (function () {
+      var dest = new URL("index.html", location.href);
+      dest.search = location.search || "";
+      dest.hash = location.hash || "";
+      document.getElementById("fallback").href = dest.pathname.split("/").pop() + dest.search + dest.hash;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "A Dictionary of Color Combinations",
+  "short_name": "Color Dictionary",
+  "description": "An offline edition of Sanzo Wada's 1933 dictionary: 159 colours and 348 combinations.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3f4a55",
+  "theme_color": "#3f4a55",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
