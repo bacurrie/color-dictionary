@@ -4,7 +4,7 @@ An offline static site for Sanzo Wada’s 1933 dictionary: **159 named colours**
 
 ## How to open
 
-Double-click `index.html`, or open that file from a browser. Everything lives in this folder — there is no build step, and nothing is fetched from the internet. The one local exception is the About panel, which loads `about.md` when the site is served over `http` (see [Editing the About text](#editing-the-about-text)).
+Double-click `index.html`, or open that file from a browser. Everything lives in this folder — there is no build step, and nothing is fetched from the internet.
 
 The homepage is a single grid of all 159 colours, sized to fit the window without scrolling on desktop and tablet. On narrow (mobile) screens the grid column may scroll; the title and the About footer stay in view. Hover a swatch to see its name at the top of the page. Click a colour to copy its hex and open a panel of every plate that uses it (Esc or Close to dismiss); the hover name clears on click and stays clear after the panel closes until you move onto a swatch again. Compact 2 / 3 / 4 / All controls filter the grid to colours that appear in combinations of that size, and the panel lists only those plates; the choice is kept in `?size=2` (or 3 or 4). A plate can also be opened directly at `index.html#combo-46`. Colours are addressable as `#color-12` (book order, 1–159) or `#color-burnt-sienna`. Older `swatches.html` links still work: that file redirects to `index.html` and keeps `?size=` and the `#` hash.
 
@@ -20,7 +20,7 @@ Optional: if you serve the folder over `http` (for example `python3 -m http.serv
 
 ## Data and credit
 
-The About panel — opened from the About link on the right of the footer — is written in `about.md` and carries the same credits.
+The About panel — opened from the About link on the right of the footer — is written in `index.html` (see [Editing the About text](#editing-the-about-text)) and carries the same credits.
 
 Sanzo Wada, *A Dictionary of Color Combinations*, 1933 (six volumes). The 1933 plates are in the public domain by age, according to [colorcombinations.org/copyright](https://colorcombinations.org/copyright/). The modern Seigensha reprint (2010) is under copyright; this site does not copy its scans or text. This project is not affiliated with, endorsed by, or connected to Seigensha Art Publishing or the Wada estate.
 
@@ -42,19 +42,7 @@ python3 scripts/build-data.py
 
 ## Editing the About text
 
-The About panel is written in `about.md` at the root of this folder. Edit that file in any text editor; there is no build step. The panel fetches and renders it in the browser with a small helper in `js/markdown.js` (no libraries).
-
-Supported Markdown: headings (`#`–`######`), paragraphs, unordered lists (`-`, `*`, or `+`), links (`[text](url)`), **strong**, *emphasis*, `inline code`, and line breaks (two spaces at the end of a line). HTML in the file is escaped and shown as text.
-
-Because the browser fetches `about.md`, the full text appears when the site is served over `http` (GitHub Pages, or a local preview):
-
-```
-python3 -m http.server
-```
-
-Then open <http://localhost:8000/>. After the first visit, the service worker caches `about.md` and `js/markdown.js` so the panel still works offline.
-
-If you double-click `index.html` (`file://`), the browser blocks that fetch. The panel then shows a short fallback with a link to open `about.md` directly, plus the data credits. That is the tradeoff of loading the text at runtime instead of baking it into the HTML.
+Open `index.html` and find the block marked `ABOUT TEXT`. That is the About panel, written as ordinary HTML (`h2`, `p`, `a`, `em`, `ul` / `li`). Edit the text between the start and end comments; there is no build step, and the same wording appears whether you double-click the file or serve the folder.
 
 ## Typeface
 
@@ -113,12 +101,10 @@ css/body.css        Page shell
 css/popup.css       Colour popup, #combo-N frame, About
 css/swatch.css      Colour grid, hover row, size filter
 css/combo.css       Combination plate bands, copy buttons, popup strips
-about.md            About panel text (Markdown)
 js/data.js          Embedded dataset (no fetch)
 js/common.js
 js/swatches.js
-js/markdown.js      Small Markdown-to-HTML helper for the About panel
-js/credits.js       About panel (loads about.md)
+js/credits.js       About panel (open, close, and focus)
 sw.js               Optional; used only over http(s)
 manifest.webmanifest
 fonts/              EB Garamond
