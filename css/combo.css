@@ -200,13 +200,29 @@
     display: none;
   }
 
-  .overlay.is-combo .plate-swatches[data-count="3"],
-  .overlay.is-combo .plate-swatches[data-count="4"] {
+  .overlay.is-combo .plate-swatches[data-count="3"] {
     grid-template-columns: 1fr 1fr;
     min-height: 0;
   }
 
   .overlay.is-combo .plate-swatches[data-count="3"] .swatch:last-child {
     grid-column: 1 / -1;
+  }
+
+  /* Four full-width bars, stacked top to bottom. The bands stay
+     flush, like the 2- and 3-colour plates; only the last bar
+     keeps the extra bottom padding for the Close button. */
+  .overlay.is-combo .plate-swatches[data-count="4"] {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr);
+    min-height: 0;
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="4"] .swatch {
+    padding-bottom: 1.2rem;
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="4"] .swatch:last-child {
+    padding-bottom: 4.25rem;
   }
 }

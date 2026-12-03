@@ -151,8 +151,48 @@
   }
 
   function showLabel(color) {
-    if (hoverNameEl) hoverNameEl.textContent = color ? color.name : "";
+    if (hoverNameEl) {
+      hoverNameEl.textContent = (color && finePointer.matches) ? color.name : "";
+    }
+    placeHoverLabel();
     syncHoverChrome();
+  }
+
+  /* Keep the name optically centred, but never overlapping the
+     size filters. --space is the gap between the two. If the name
+     is too long for the remaining width, it is limited to that
+     width (and may wrap) and recentred in the space to the right
+     of the filters. The leader aims at the name's measured centre. */
+  function placeHoverLabel() {
+    var label = document.getElementById("hover-label");
+    var filter = document.querySelector(".size-filter");
+    var row = document.querySelector(".hover-row");
+    if (!label) return;
+    label.style.left = "50%";
+    label.style.maxWidth = "";
+    if (!hoverNameEl || !hoverNameEl.textContent || !filter || !row) return;
+
+    var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space"));
+    if (isNaN(gap)) gap = 0;
+    var rowR = row.getBoundingClientRect();
+    var padRight = parseFloat(getComputedStyle(row).paddingRight) || 0;
+    var minLeft = filter.getBoundingClientRect().right + gap;
+    var maxRight = rowR.right - padRight;
+    var avail = maxRight - minLeft;
+    if (avail < 1) return;
+
+    var l = label.getBoundingClientRect();
+    if (l.width > avail) {
+      label.style.maxWidth = avail + "px";
+      l = label.getBoundingClientRect();
+    }
+    var width = l.width;
+    var center = rowR.left + rowR.width / 2;
+    if (center - width / 2 < minLeft) {
+      center = minLeft + width / 2;
+      if (center + width / 2 > maxRight) center = minLeft + avail / 2;
+      label.style.left = (center - rowR.left) + "px";
+    }
   }
 
   function refreshLabel() {
@@ -421,6 +461,7 @@
   apply();
   function onLayout() {
     layoutGrid();
+    placeHoverLabel();
     syncHoverChrome();
   }
   window.addEventListener("resize", onLayout);
