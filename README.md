@@ -53,15 +53,14 @@ The **Photo** link in the footer (next to About) opens a popup in the same frame
 1. The photo is shrunk to at most 200px on its longest side. Pixels that are mostly transparent are ignored.
 2. Colours are counted into coarse RGB buckets, then **k-means** (k = 4) groups those buckets in CIELAB, so “close” means “looks alike”. Starting centres are chosen deterministically (heaviest bucket first, then heavy-and-far), so the same photo always gives the same four colours. Each cluster’s colour is the average of its pixels, and its **share** is the fraction of the photo it covers.
 3. Every combination is scored against those colours with **CIEDE2000**. The photo’s colours are paired one-to-one with the combination’s colours; every pairing is tried (24 for a four-colour combination) and the cheapest kept. The cost is the average colour difference, weighted by each photo colour’s share. A 2- or 3-colour combination matches only some of the photo’s colours and may choose which; each colour it leaves out adds a penalty in proportion to its share, so the big colours win.
-4. The popup shows the four extracted colours, then the top three combinations of 4, 3 and 2 colours, each with a “fit” percentage (100% means identical). 2- and 3-colour combinations only appear if they are a close match.
+4. The popup shows the four extracted colours in a flush row. Click “click to name” on a swatch to type an optional custom name (up to 24 characters; Enter or leaving the field saves, Escape cancels). Names reset when you choose a new photo. Then come the top three combinations of 4, 3 and 2 colours, each with a “fit” percentage (100% means identical). 2- and 3-colour combinations only appear if they are a close match.
 
 The dictionary’s own Lab values are D50 print data, so the matcher recomputes Lab (D65) from the sRGB hex of both the photo and the dictionary, using one formula.
 
 Each result is a combination strip, laid out like the strips in the colour popup, and opens that combination. Reopen the Photo popup and your last results are still there until you choose another photo.
 
-**Save card.** A 1080 × 1350 PNG: the photo, centre-cropped to a 1080 × 1080 square, with a flush row of the extracted colours directly underneath (270 px tall, a quarter of the square). There is no padding, border, or title. Each bar is labelled with its hex value, in small Courier, in white or black depending on the colour. On phones with the Web Share API it opens the share sheet (choose “Save Image” to put it in Photos); everywhere else it downloads `color-card.png`. The hex values are measured from the photo, not taken from the dictionary, so the card carries no credit line.
+**Save card.** A 1080 × 1350 PNG: the photo, centre-cropped to a 1080 × 1080 square, with a flush row of the extracted colours directly underneath (270 px tall, a quarter of the square). There is no padding, border, or title. Each bar is labelled with its hex value, in small Courier, in white or black depending on the colour. If you named the colour, the name sits above the hex, truncated with an ellipsis if it is too long for the bar. Unnamed colours show only the hex. On phones with the Web Share API it opens the share sheet (choose “Save Image” to put it in Photos); everywhere else it downloads `color-card.png`. The hex values and names come from the photo and from you, not from the dictionary, so the card carries no credit line.
 
-**Knobs.** At the top of `js/matcher.js` (`SETTINGS`):
 **Knobs.** At the top of `js/matcher.js` (`SETTINGS`):
 
 | Setting | Default | Effect |
@@ -76,7 +75,7 @@ Each result is a combination strip, laid out like the strips in the colour popup
 | `dropPenalty` | `20` | Cost, in ΔE, of leaving out a photo colour (scaled by its share). Higher favours combinations that use more of the photo. |
 | `zeroFitDeltaE` | `50` | The colour difference shown as 0% fit. |
 
-At the top of `js/match-ui.js`: `CARD.size` (the square photo's side, and the card's width; default 1080) and `CARD.rowRatio` (the colour row's height as a fraction of that side; default 0.25, so 270 px). The card is then `size` × `size × (1 + rowRatio)` (1080 × 1350). `PHOTO_MAX` is the size of the copy of the photo kept for the card. The popup uses `--space`, `--close-bar-height`, `--combo-list-gap` and `--combo-strip-height` like the other popups; its own styles are in `css/matcher.css`.
+At the top of `js/match-ui.js`: `CARD.size` (the square photo's side, and the card's width; default 1080) and `CARD.rowRatio` (the colour row's height as a fraction of that side; default 0.25, so 270 px). The card is then `size` × `size × (1 + rowRatio)` (1080 × 1350). `NAME_MAX` (24) is the longest custom colour name. `PHOTO_MAX` is the size of the copy of the photo kept for the card. The popup uses `--space`, `--close-bar-height`, `--combo-list-gap` and `--combo-strip-height` like the other popups; its own styles are in `css/matcher.css`.
 
 ## Typeface
 

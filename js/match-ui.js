@@ -19,6 +19,9 @@
     rowRatio: 0.25
   };
 
+  /* Longest custom colour name, in characters. */
+  var NAME_MAX = 24;
+
   /* Longest side of the copy of the photo kept for the card. */
   var PHOTO_MAX = 1200;
 
@@ -36,6 +39,7 @@
   var state = {
     photo: null,      /* canvas holding the photo, for the card */
     palette: [],
+    names: [],        /* optional custom names, one per palette colour */
     results: null,
     cardBlob: null,
     opener: null
@@ -68,6 +72,7 @@
   document.addEventListener("keydown", function (ev) {
     if (overlay.hidden) return;
     if (ev.key === "Escape") {
+      if (ev.target && ev.target.closest && ev.target.closest(".match-name-input")) return;
       ev.preventDefault();
       ev.stopPropagation();
       close();
@@ -123,6 +128,7 @@
       var data = small.getContext("2d").getImageData(0, 0, small.width, small.height).data;
       state.palette = M.extractPalette(data);
       if (!state.palette.length) throw new Error("empty");
+      state.names = state.palette.map(function () { return ""; });
       state.results = M.matchPalette(state.palette);
       renderResults();
       say("Found " + state.palette.length + " dominant colours and " +
@@ -139,15 +145,87 @@
 
   /* ---------- showing results ---------- */
 
+  function nameButtonHtml(i) {
+    var hex = D.formatHex(state.palette[i].hex);
+    var name = state.names[i] || "";
+    var label = name
+      ? "Edit name " + name + " for colour " + hex
+      : "Name this colour " + hex;
+    var text = name || "click to name";
+    return (
+      '<button type="button" class="js-name-btn" data-index="' + i + '"' +
+      ' aria-label="' + D.escapeHtml(label) + '">' + D.escapeHtml(text) + "</button>"
+    );
+  }
+
   function renderPalette() {
-    paletteEl.innerHTML = state.palette.map(function (p) {
-      var near = M.nearestColor(p.lab);
+    if (state.names.length !== state.palette.length) {
+      state.names = state.palette.map(function () { return ""; });
+    }
+    paletteEl.innerHTML = state.palette.map(function (p, i) {
       var pct = Math.round(p.share * 100);
-      return '<li class="match-chip" style="background:' + p.hex + ";color:" + D.contrastInk(p.hex) + '">' +
+      return '<li class="match-chip" data-index="' + i + '" style="background:' + p.hex +
+        ";color:" + D.contrastInk(p.hex) + '">' +
         '<span class="match-chip-hex">' + D.formatHex(p.hex) + "</span>" +
-        '<span class="match-chip-note">' + pct + "% of photo<br>nearest: " + D.escapeHtml(near.name) + "</span></li>";
+        '<span class="match-chip-note">' + pct + "% of photo</span>" +
+        '<span class="match-chip-name">' + nameButtonHtml(i) + "</span></li>";
     }).join("");
   }
+
+  function restoreNameButton(i) {
+    var slot = paletteEl.querySelector('.match-chip[data-index="' + i + '"] .match-chip-name');
+    if (!slot) return;
+    slot.innerHTML = nameButtonHtml(i);
+    var btn = slot.querySelector(".js-name-btn");
+    if (btn) btn.focus();
+  }
+
+  function commitName(i, raw) {
+    var next = String(raw || "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+    state.names[i] = next;
+    restoreNameButton(i);
+    drawCard();
+  }
+
+  function startNameEdit(i) {
+    var chip = paletteEl.querySelector('.match-chip[data-index="' + i + '"]');
+    if (!chip) return;
+    var slot = chip.querySelector(".match-chip-name");
+    var hex = D.formatHex(state.palette[i].hex);
+    var current = state.names[i] || "";
+    var id = "match-name-" + i;
+    slot.innerHTML =
+      '<label class="visually-hidden" for="' + id + '">Name for colour ' + hex + "</label>" +
+      '<input id="' + id + '" class="match-name-input" type="text" maxlength="' + NAME_MAX + '"' +
+      ' value="' + D.escapeHtml(current) + '" autocomplete="off" spellcheck="false">';
+    var input = slot.querySelector("input");
+    var cancelled = false;
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        input.blur();
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        cancelled = true;
+        restoreNameButton(i);
+      }
+    });
+    input.addEventListener("blur", function () {
+      if (cancelled) return;
+      commitName(i, input.value);
+    });
+    input.focus();
+    input.select();
+  }
+
+  paletteEl.addEventListener("click", function (ev) {
+    var btn = ev.target.closest(".js-name-btn");
+    if (!btn || !paletteEl.contains(btn)) return;
+    ev.preventDefault();
+    startNameEdit(Number(btn.getAttribute("data-index")));
+  });
 
   /* Same compact strip as the colour popup (mini-plate / mini-bars),
      with a small fit caption and an aria-label that names the plate. */
@@ -212,6 +290,15 @@
     ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
   }
 
+  /* Fit `text` into `maxWidth` pixels, adding an ellipsis if it overflows. */
+  function fitText(ctx, text, maxWidth) {
+    if (ctx.measureText(text).width <= maxWidth) return text;
+    var ell = "…";
+    var i = text.length;
+    while (i > 0 && ctx.measureText(text.slice(0, i) + ell).width > maxWidth) i--;
+    return i > 0 ? text.slice(0, i) + ell : ell;
+  }
+
   function drawCard() {
     if (!state.photo || !state.palette.length) {
       cardEl.hidden = true;
@@ -229,28 +316,42 @@
     var colors = state.palette;
     var n = colors.length;
     var y = side;
+    var cardFont = "22px Courier, \"Courier New\", monospace";
     colors.forEach(function (c, i) {
       var x = Math.round(i * W / n);
       var next = Math.round((i + 1) * W / n);
       ctx.fillStyle = c.hex;
       ctx.fillRect(x, y, next - x, rowH);
+      var ink = D.contrastInk(c.hex);
       var hex = D.formatHex(c.hex);
-      ctx.fillStyle = D.contrastInk(c.hex);
-      ctx.font = "22px Courier, \"Courier New\", monospace";
+      var name = state.names[i] || "";
+      ctx.fillStyle = ink;
+      ctx.font = cardFont;
       ctx.textBaseline = "bottom";
       ctx.fillText(hex, x + 16, y + rowH - 16);
+      if (name) {
+        ctx.fillText(fitText(ctx, name, next - x - 32), x + 16, y + rowH - 16 - 28);
+      }
     });
 
-    var hexes = colors.map(function (c) { return D.formatHex(c.hex); }).join(", ");
+    var summary = colors.map(function (c, i) {
+      var bit = D.formatHex(c.hex);
+      if (state.names[i]) bit = state.names[i] + " " + bit;
+      return bit;
+    }).join(", ");
     cardEl.setAttribute("aria-label",
       "Preview of the card: your photo, cropped to a square, above its " +
-      colors.length + " dominant colours: " + hexes);
+      colors.length + " dominant colours: " + summary);
     cardEl.hidden = false;
     saveBtn.disabled = false;
     state.cardBlob = null;
-    var drawnFor = hexes;
+    var drawnFor = summary;
     cardEl.toBlob(function (blob) {
-      var now = state.palette.map(function (c) { return D.formatHex(c.hex); }).join(", ");
+      var now = state.palette.map(function (c, i) {
+        var bit = D.formatHex(c.hex);
+        if (state.names[i]) bit = state.names[i] + " " + bit;
+        return bit;
+      }).join(", ");
       if (now === drawnFor) state.cardBlob = blob;
     }, "image/png");
   }

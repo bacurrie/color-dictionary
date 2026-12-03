@@ -128,23 +128,26 @@
 .match-area-list { grid-area: list; min-width: 0; }
 .match-area-card { grid-area: card; min-width: 0; }
 
-/* Extracted palette */
+/* Extracted palette: a flush row, no gaps between the swatches. */
 .match-palette {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
-  gap: var(--space);
+  display: flex;
+  flex-direction: row;
+  gap: 0;
 }
 
 .match-chip {
+  flex: 1 1 0;
+  min-width: 0;
   min-height: 5.5rem;
   padding: 0.6rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  border: 1px solid var(--rule-strong);
+  gap: 0.35rem;
+  border: 0;
 }
 
 .match-chip-hex {
@@ -156,6 +159,56 @@
 .match-chip-note {
   font-size: 0.68rem;
   line-height: 1.35;
+}
+
+.match-chip-name {
+  min-width: 0;
+  margin-top: auto;
+}
+
+.match-chip .js-name-btn,
+.match-chip .match-name-input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.match-chip .js-name-btn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.match-chip .js-name-btn:hover,
+.match-chip .match-name-input:hover {
+  background: none;
+  color: inherit;
+  border: 0;
+}
+
+.match-chip .js-name-btn:focus-visible,
+.match-chip .match-name-input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.match-chip .match-name-input {
+  cursor: text;
+  min-width: 0;
 }
 
 /* Result groups: same compact strips as the colour popup
