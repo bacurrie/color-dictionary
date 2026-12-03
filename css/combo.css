@@ -53,7 +53,7 @@
 
 .overlay.is-combo .swatch {
   padding-top: 1.35rem;
-  padding-bottom: 4.25rem;
+  padding-bottom: 1.2rem;
 }
 
 .swatch:hover {
@@ -127,18 +127,20 @@
 
 .overlay.is-combo #overlay-body {
   position: relative;
-  height: 100%;
+  height: auto;
   min-height: 0;
 }
 
 /* Compact combination strips in the colour popup, on the page background. */
 .combo-strip {
-  flex: 0 0 auto;
-  max-height: 32%;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--paper);
   color: var(--ink);
-  padding: 0.55rem calc(var(--close-inset) + 5.75rem) 0.7rem 0.85rem;
+  padding: var(--space);
 }
 
 .combo-strip h2 {
@@ -183,10 +185,22 @@
 }
 
 .overlay.is-color .mini-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--combo-strip-gap);
+  display: grid;
+  grid-template-columns: repeat(var(--combo-list-columns), minmax(0, 1fr));
+  gap: var(--combo-list-gap);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  align-content: start;
   padding: 0;
+}
+
+.overlay.is-color .mini-plate {
+  width: 100%;
+}
+
+.overlay.is-color .mini-bars {
+  width: 100%;
 }
 
 .overlay.is-color .mini-plate:hover .mini-bars,
@@ -195,34 +209,61 @@
   outline-offset: 2px;
 }
 
+/* Mobile: every combination is a 1×N stack. The panel always
+   fills the space between the nav and footer rules; the bars
+   share the area above the Close bar equally, so 2- and
+   3-colour plates have taller bars than a 4-colour plate. */
 @media (max-width: 720px) {
-  .swatch-meta {
+  .overlay.is-combo .swatch-meta {
     display: none;
   }
 
-  .overlay.is-combo .plate-swatches[data-count="3"] {
-    grid-template-columns: 1fr 1fr;
+  .overlay.is-combo .plate-swatches[data-count="2"],
+  .overlay.is-combo .plate-swatches[data-count="3"],
+  .overlay.is-combo .plate-swatches[data-count="4"] {
+    grid-template-columns: 1fr;
     min-height: 0;
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="2"] {
+    grid-template-rows: repeat(2, 1fr);
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="3"] {
+    grid-template-rows: repeat(3, 1fr);
+  }
+
+  .overlay.is-combo .plate-swatches[data-count="4"] {
+    grid-template-rows: repeat(4, 1fr);
   }
 
   .overlay.is-combo .plate-swatches[data-count="3"] .swatch:last-child {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 
-  /* Four full-width bars, stacked top to bottom. The bands stay
-     flush, like the 2- and 3-colour plates; only the last bar
-     keeps the extra bottom padding for the Close button. */
-  .overlay.is-combo .plate-swatches[data-count="4"] {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(4, 1fr);
+  .overlay.is-combo .swatch {
     min-height: 0;
-  }
-
-  .overlay.is-combo .plate-swatches[data-count="4"] .swatch {
+    height: auto;
     padding-bottom: 1.2rem;
   }
 
-  .overlay.is-combo .plate-swatches[data-count="4"] .swatch:last-child {
-    padding-bottom: 4.25rem;
+  /* Keep the mobile colour-popup list as a wrapping row of
+     fixed-width strips, not the desktop two-column grid. */
+  .overlay.is-color .mini-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--combo-strip-gap);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    align-content: start;
+  }
+
+  .overlay.is-color .mini-plate {
+    width: auto;
+  }
+
+  .overlay.is-color .mini-bars {
+    width: var(--combo-strip-width);
   }
 }

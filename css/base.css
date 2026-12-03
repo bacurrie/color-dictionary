@@ -48,9 +48,9 @@
      --page-right) are the space from the window edges to the first
      and last elements. Each edge has its own value.
 
-     --space is the one gap between elements: nav rule to filters,
-     filters to grid, grid to footer rule, and the matching gaps
-     inside popups.
+     --space is the one gap between elements: nav rule to the
+     hover-name band, that band to the grid, grid to the footer
+     rule, and the matching gaps inside popups.
      ------------------------------------------------------------------ */
 
   /* Outer page margins. Change each edge independently. */
@@ -101,13 +101,29 @@
   /* Gap between the colour field and the combos area in the colour popup. */
   --combo-box-gap: var(--space);
 
-  /* Compact combination strips inside the colour-selection popup. */
+  /* Compact combination strips inside the colour-selection popup.
+     --combo-strip-width and --combo-strip-gap apply on mobile;
+     on tablet and desktop the list is --combo-list-columns wide
+     with --combo-list-gap between the strips. */
   --combo-strip-height: 2.15rem;
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
+  --combo-list-columns: 2;
+  --combo-list-gap: var(--space);
 
-  /* Offset of Close buttons from the bottom-right of their panel. */
+  /* Offset of the About Close button from the bottom-right of
+     its panel. Colour and combination popups use the full-width
+     Close bar instead. */
   --close-inset: var(--space);
+
+  /* Full-width Close bar on colour and combination popups. Sized
+     as a slim bottom margin, not as a third equal row. */
+  --close-bar-height: 2.75rem;
+
+  /* Available height between the nav and footer rules. JS sets a
+     whole-pixel value after measuring; this is the first-paint
+     fallback. Colour and combination popups both fill this span. */
+  --popup-span: calc(100vh - var(--popup-top) - var(--popup-bottom));
 
   /* Breakpoints (CSS cannot use these in @media; keep the queries in
      sync if you change them). JS reads --mobile-max. */

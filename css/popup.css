@@ -74,34 +74,69 @@
   border-color: var(--rule-strong);
 }
 
-#overlay-body {
-  flex: 1;
+/* Combination plates (all sizes) and the colour popup share a
+   full-width Close bar at the bottom of the panel. The whole
+   control is a real <button>, so click, tap, keyboard focus,
+   and Escape keep working. About keeps the corner button. */
+.overlay.is-combo .overlay-close,
+.overlay.is-color .overlay-close {
+  position: relative;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  flex: 0 0 var(--close-bar-height);
+  width: 100%;
+  height: var(--close-bar-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 7;
 }
 
-/* Colour-selection popup: the selected colour fills the top; the
-   combos box below uses the page background (--paper). */
-.overlay.is-color .overlay-panel {
+.overlay.is-combo .overlay-close:focus-visible,
+.overlay.is-color .overlay-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+
+#overlay-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Colour-selection popup. On tablet and desktop this is a 1×2
+   grid: the swatch on the left, the combinations on the right.
+   The combos box uses the page background (--paper). */
+.overlay.is-color .overlay-panel,
+.overlay.is-combo .overlay-panel {
   overflow: hidden;
 }
 
-.overlay.is-color #overlay-body {
+.overlay.is-color #overlay-body,
+.overlay.is-combo #overlay-body {
   position: relative;
-  height: 100%;
+  height: auto;
   min-height: 0;
 }
 
 .color-select {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
   gap: var(--combo-box-gap);
   min-height: 0;
 }
 
 .color-stage {
   position: relative;
-  flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -168,14 +203,49 @@
     inset: var(--popup-inset);
     box-shadow: none;
   }
-
-  .overlay.is-color .overlay-panel {
-    overflow: auto;
-  }
 }
 
-@media (max-width: 599px) {
-  .overlay.is-color .overlay-panel {
+/* Mobile colour popup: a 1×3 stack. The swatch and the combination
+   list share the space above the Close bar as two equal blocks;
+   the Close bar is the slim bottom margin. */
+@media (max-width: 720px) {
+  .overlay.is-color .color-select {
+    gap: 0;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1fr;
+  }
+
+  .overlay.is-color .color-stage,
+  .overlay.is-color .combo-strip {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+  }
+
+  .overlay.is-color .combo-strip {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--space);
+  }
+
+  .overlay.is-color .mini-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--combo-strip-gap);
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
+    align-content: start;
+  }
+
+  .overlay.is-color .mini-plate {
+    width: auto;
+  }
+
+  .overlay.is-color .mini-bars {
+    width: var(--combo-strip-width);
   }
 }

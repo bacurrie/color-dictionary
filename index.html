@@ -25,16 +25,9 @@
 
   <main class="swatch-main">
     <div class="hover-row">
-      <div class="size-filter" role="group" aria-label="Combination size">
-        <button type="button" class="size-btn" data-size="2" aria-pressed="false">2</button>
-        <button type="button" class="size-btn" data-size="3" aria-pressed="false">3</button>
-        <button type="button" class="size-btn" data-size="4" aria-pressed="false">4</button>
-        <button type="button" class="size-btn is-active" data-size="all" aria-pressed="true">All</button>
-      </div>
       <div class="hover-label" id="hover-label" aria-live="polite">
         <span class="hover-name" id="hover-name"></span>
       </div>
-      <div class="size-filter-spacer" aria-hidden="true"></div>
     </div>
     <div class="swatch-grid-wrap">
       <div id="swatch-grid" class="swatch-grid" role="list"></div>
@@ -42,6 +35,15 @@
   </main>
 
   <footer class="site-footer">
+    <div class="size-filter" role="group" aria-label="Combination size">
+      <button type="button" class="size-btn" data-size="2" aria-pressed="false">2</button>
+      <span class="size-sep" aria-hidden="true">&lt;</span>
+      <button type="button" class="size-btn" data-size="3" aria-pressed="false">3</button>
+      <span class="size-sep" aria-hidden="true">&lt;</span>
+      <button type="button" class="size-btn" data-size="4" aria-pressed="false">4</button>
+      <span class="size-sep" aria-hidden="true">&lt;</span>
+      <button type="button" class="size-btn is-active" data-size="all" aria-pressed="true">ALL</button>
+    </div>
     <a href="#about" class="js-about">About</a>
   </footer>
 
@@ -50,8 +52,8 @@
   <div id="overlay" class="overlay" hidden>
     <div class="overlay-backdrop js-clear" aria-hidden="true"></div>
     <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="overlay-title" tabindex="-1">
-      <button type="button" class="overlay-close js-clear" id="overlay-close" aria-label="Close">Close</button>
       <div id="overlay-body"></div>
+      <button type="button" class="overlay-close js-clear" id="overlay-close" aria-label="Close">Close</button>
     </div>
   </div>
 
