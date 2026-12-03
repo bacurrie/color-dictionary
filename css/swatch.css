@@ -1,4 +1,4 @@
-/* Swatches page: hover name band, 2 / 3 / 4 / All filter, colour grid. */
+/* Swatches page: hover name band, 2 < 3 < 4 < ALL filter, colour grid. */
 
 .swatch-main {
   flex: 1;
@@ -83,6 +83,17 @@ body.about-open .chip.is-hover::after {
   flex: 0 1 auto;
   min-width: 0;
   gap: 0.05rem;
+}
+
+.size-sep {
+  pointer-events: none;
+  user-select: none;
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  line-height: 1;
 }
 
 .size-btn {
