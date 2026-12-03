@@ -1,4 +1,4 @@
-/* Site header: the title is centred in the bar, with a bottom rule.
+/* Site header: the title is centred in the bar.
    The title links home. The hover-name band lives in main, just below. */
 
 .site-header {
@@ -9,7 +9,6 @@
   justify-content: center;
   flex-shrink: 0;
   padding: var(--page-top) var(--page-right) var(--rule-gap) var(--page-left);
-  border-bottom: 1px solid var(--rule);
   background: var(--paper);
   color: var(--ink);
 }

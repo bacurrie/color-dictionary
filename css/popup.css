@@ -205,8 +205,8 @@
   text-underline-offset: 0.12em;
 }
 
-/* Keep in sync with --popup-full-max. Popups still meet the nav and
-   footer rules; only the drop shadow is dropped. The frame stays. */
+/* Keep in sync with --popup-full-max. Popups still meet the header and
+   the footer; only the drop shadow is dropped. The frame stays. */
 @media (max-width: 640px) {
   .overlay-panel,
   .about-panel {
@@ -245,6 +245,7 @@
   .overlay.is-color .mini-grid {
     flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 }

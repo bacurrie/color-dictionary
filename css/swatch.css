@@ -7,7 +7,7 @@
   flex-direction: column;
 }
 
-/* Sits under the nav rule, left-aligned at the page margin.
+/* Sits under the header, left-aligned at the page margin.
    The band is reserved even when the name is empty, so the grid
    does not jump. */
 .hover-row {

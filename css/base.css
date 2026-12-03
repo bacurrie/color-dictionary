@@ -48,9 +48,9 @@
      --page-right) are the space from the window edges to the first
      and last elements. Each edge has its own value.
 
-     --space is the one gap between elements: nav rule to the
-     hover-name band, that band to the grid, grid to the footer
-     rule, and the matching gaps inside popups.
+     --space is the one gap between elements: header to the
+     hover-name band, that band to the grid, grid to the footer,
+     and the matching gaps inside popups.
      ------------------------------------------------------------------ */
 
   /* Outer page margins. Change each edge independently. */
@@ -62,7 +62,7 @@
   /* Shared gap between elements (not the page margins). */
   --space: clamp(0.75rem, 2.25vh, 1.35rem);
 
-  /* Space between the header/footer text and its rule. */
+  /* Space between the header/footer text and the inner edge of the bar. */
   --rule-gap: 0.5rem;
 
   /* Measured in js/common.js. Fallbacks hold a first-paint value. */
@@ -72,7 +72,7 @@
   --popup-left: var(--page-left);
   --popup-right: var(--page-right);
 
-  /* Top of every popup: flush with the nav underline. */
+  /* Top of every popup: flush with the bottom of the header. */
   --popup-top: var(--header-bottom);
 
   /* Popup inset. Derived from the measured rules and the page margins.
@@ -106,19 +106,19 @@
   --combo-pane-inset: var(--space);
 
   /* Compact combination strips inside the colour-selection popup.
-     In that popup the colours in a strip stack vertically.
-     --combo-strip-min is the shortest one colour bar in a vertical
-     strip may be; the strip's minimum height is that times the
-     number of colours. Longer lists scroll inside their pane.
-     --combo-list-columns (and ONE_COLUMN_MAX in js/swatches.js)
-     control the list columns. --combo-strip-height and
-     --combo-strip-width still size the horizontal strips in the
-     photo matcher. */
+     Combos are arrayed bookshelf-style: one row of vertical,
+     flush colour stacks that fill the pane height. --combo-col-min
+     is the shortest a column may be; extra columns scroll the row
+     sideways. The gap between columns is --combo-list-gap
+     (follows --space). --combo-strip-height and
+     --combo-strip-width size the horizontal strips in the
+     photo matcher. --combo-strip-min is the shortest one colour
+     bar in those matcher strips. */
   --combo-strip-height: 2.15rem;
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
   --combo-strip-min: var(--combo-strip-height);
-  --combo-list-columns: 2;
+  --combo-col-min: 4.5rem;
   --combo-list-gap: var(--space);
 
   /* Offset of the About Close button from the bottom-right of
@@ -130,7 +130,7 @@
      as a slim bottom margin, not as a third equal row. */
   --close-bar-height: 2.75rem;
 
-  /* Available height between the nav and footer rules. JS sets a
+  /* Available height between the header and the footer. JS sets a
      whole-pixel value after measuring; this is the first-paint
      fallback. Colour and combination popups both fill this span. */
   --popup-span: calc(100vh - var(--popup-top) - var(--popup-bottom));

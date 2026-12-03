@@ -1,5 +1,5 @@
 /* Photo matcher popup. Same frame as the other popups (see popup.css):
-   inset from the nav and footer rules, 1px white outline, and a
+   inset from the header and the footer, 1px white outline, and a
    full-width Close bar along the bottom. */
 
 .match-overlay {
@@ -212,9 +212,9 @@
 }
 
 /* Result groups: compact horizontal strips (kept horizontal so
-   many matches stay easy to scan; the colour popup now stacks
-   each combination vertically). --combo-list-gap between
-   combinations, no gap between the colours in a strip. */
+   many matches stay easy to scan; the colour popup arrays
+   combinations as vertical bookshelf columns). --combo-list-gap
+   between combinations, no gap between the colours in a strip. */
 .match-group + .match-group {
   margin-top: var(--space);
 }
