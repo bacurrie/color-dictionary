@@ -106,8 +106,24 @@
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
 
-  /* Offset of Close buttons from the bottom-right of their panel. */
+  /* Offset of the About Close button from the bottom-right of
+     its panel. Colour and combination popups use the full-width
+     Close bar instead. */
   --close-inset: var(--space);
+
+  /* Full-width Close bar on colour and combination popups. Sized
+     as a slim bottom margin, not as a third equal row. */
+  --close-bar-height: 2.75rem;
+
+  /* Available height between the nav and footer rules. JS sets a
+     whole-pixel value after measuring; this is the first-paint
+     fallback. */
+  --popup-span: calc(100vh - var(--popup-top) - var(--popup-bottom));
+
+  /* Mobile combination bars. Four of these plus the Close bar
+     fill --popup-span. 2- and 3-colour plates use the same
+     height, so those popups are shorter. */
+  --combo-bar-height: calc((var(--popup-span) - var(--close-bar-height)) / 4);
 
   /* Breakpoints (CSS cannot use these in @media; keep the queries in
      sync if you change them). JS reads --mobile-max. */

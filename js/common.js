@@ -381,6 +381,7 @@
     root.style.setProperty("--header-bottom", px(headerBottom));
     root.style.setProperty("--footer-top", px(footerTop));
     root.style.setProperty("--popup-bottom", px(window.innerHeight - footerTop));
+    root.style.setProperty("--popup-span", px(Math.max(0, footerTop - headerBottom)));
     root.style.setProperty("--popup-left", px(padLeft));
     root.style.setProperty("--popup-right", px(padRight));
   }
