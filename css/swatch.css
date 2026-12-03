@@ -1,0 +1,164 @@
+/* Swatches page: hover name band, 2 / 3 / 4 / All filter, colour grid. */
+
+.swatch-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hover-row {
+  position: relative;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: var(--space) var(--page-right) var(--space) var(--page-left);
+}
+
+body.overlay-open .hover-row,
+body.about-open .hover-row {
+  visibility: hidden;
+}
+
+.hover-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.size-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.05rem;
+}
+
+.size-filter-spacer {
+  display: none;
+}
+
+.size-btn {
+  border: 0;
+  padding: 0.3rem 0.45rem;
+  min-width: 1.55rem;
+  color: var(--ink-soft);
+  background: none;
+}
+
+/* Flush the first label with --page-left, matching the header and grid. */
+.size-filter .size-btn:first-child {
+  padding-left: 0;
+}
+
+.size-btn:hover {
+  background: none;
+  color: var(--ink);
+  border: 0;
+}
+
+.size-btn.is-active {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+.hover-name {
+  font-style: italic;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.hover-hex {
+  font-family: var(--sans);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1.2;
+}
+
+.swatch-grid-wrap {
+
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--page-right) var(--space) var(--page-left);
+}
+
+.swatch-grid {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  gap: var(--swatch-grid-gap);
+  grid-template-columns: repeat(var(--cols, 16), 1fr);
+  grid-template-rows: repeat(var(--rows, 10), 1fr);
+}
+
+body.page-swatches .chip[hidden] {
+  display: none !important;
+}
+
+body.page-swatches .chip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  border-radius: 0;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 0;
+  line-height: 0;
+  cursor: pointer;
+}
+
+body.page-swatches .chip:hover {
+  background: inherit;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px rgba(28, 24, 20, 0.45);
+}
+
+body.page-swatches .chip.is-selected {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+body.page-swatches .chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+@media (max-width: 640px) {
+  .hover-name {
+    font-size: 1.15rem;
+  }
+}
+
+/* Keep in sync with --mobile-max */
+@media (max-width: 599px) {
+  .swatch-grid-wrap {
+    flex: none;
+    padding: 0 var(--page-right) var(--space) var(--page-left);
+  }
+
+  .swatch-grid {
+    height: auto;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(2rem, auto);
+  }
+
+  body.page-swatches .chip {
+    height: auto;
+    aspect-ratio: 1;
+  }
+}

@@ -1,0 +1,164 @@
+/* Shared popup frame: colour overlay, #combo-N, and About. */
+
+.overlay,
+.about-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay {
+  z-index: 30;
+}
+
+.about-overlay {
+  z-index: 50;
+}
+
+.overlay[hidden],
+.about-overlay[hidden] {
+  display: none;
+}
+
+.overlay-backdrop,
+.about-backdrop {
+  position: absolute;
+  top: var(--header-bottom);
+  right: 0;
+  bottom: var(--popup-bottom);
+  left: 0;
+  background: none;
+  pointer-events: auto;
+}
+
+.overlay-panel,
+.about-panel {
+  position: absolute;
+  inset: var(--popup-inset);
+  background: var(--paper);
+  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+}
+
+/* Draw the 1px frame above descendants. outline sits under child
+   layers, so the colour field and #combo-N plate were hiding it. */
+.overlay-panel::after,
+.about-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--popup-outline);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.overlay-panel,
+.about-panel {
+  overflow: auto;
+}
+
+.overlay-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.overlay-close,
+.about-close {
+  position: absolute;
+  top: auto;
+  right: var(--close-inset);
+  bottom: var(--close-inset);
+  z-index: 7;
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--rule-strong);
+}
+
+#overlay-body {
+  flex: 1;
+}
+
+/* Colour-selection popup: the selected colour fills the top; the
+   combos box below uses the page background (--paper). */
+.overlay.is-color .overlay-panel {
+  overflow: hidden;
+}
+
+.overlay.is-color #overlay-body {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+}
+
+.color-select {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--combo-box-gap);
+  min-height: 0;
+}
+
+.color-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+}
+
+.color-meta {
+  padding: var(--space);
+  max-width: 36rem;
+}
+
+.color-stage .swatch-name,
+.color-stage .swatch-hex,
+.color-stage .swatch-meta {
+  display: block;
+}
+
+.about-panel {
+  color: var(--ink);
+  padding: 1.75rem 1.5rem 3.25rem;
+}
+
+.about-panel h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-panel p {
+  margin: 0 0 0.85rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.about-panel p:last-child {
+  margin-bottom: 0;
+}
+
+/* Keep in sync with --popup-full-max. Popups still meet the nav and
+   footer rules; only the drop shadow is dropped. The frame stays. */
+@media (max-width: 640px) {
+  .overlay-panel,
+  .about-panel {
+    inset: var(--popup-inset);
+    box-shadow: none;
+  }
+
+  .overlay.is-color .overlay-panel {
+    overflow: auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .overlay.is-color .overlay-panel {
+    overflow: auto;
+  }
+}
