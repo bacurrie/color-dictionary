@@ -46,18 +46,20 @@ Open `index.html` and find the block marked `ABOUT TEXT`. That is the About pane
 
 ## Match a photo
 
-The **Sample photo** link, centred in the footer, opens a popup in the same frame as the others. Choose a photo (or, on a phone, take one) and the site lists the dictionary combinations closest to its colours. Everything happens in the page: the photo is read, shrunk and measured locally, nothing is uploaded, and no network is used (it works offline like the rest of the site). The popup text lives in `index.html` between the `MATCH TEXT` comments.
+The **Sample photo** link, centred in the footer, opens a popup in the same frame as the others. It has two steps. The first is an upload screen: drop a photo onto the box, or choose one (on a phone you can also take one). The second is the results screen, a 1×2 on desktop and tablet (the share-card preview, centred and scaled to fit the left column; the sampled colours, combination links, and a **New photo** button on the right). On phone widths (below `--mobile-max`, 599px) those two columns stack, card first. There is no upload box on the results screen; **New photo** returns to the upload step. The last results are kept until you sample another photo, and reopening the popup shows them again.
+
+Everything happens in the page: the photo is read, shrunk and measured locally, nothing is uploaded, and no network is used (it works offline like the rest of the site). The popup text lives in `index.html` between the `MATCH TEXT` comments. The popup has no dimmed backdrop or side shading: the backdrop is the page colour (`--paper`) so the swatch grid cannot show around the panel. `--popup-left` and `--popup-right` are floored to whole pixels so a fractional page margin cannot leave a sliver of the grid visible on the left. The Close bar uses `--close-bar-border` (a 1px ink stroke on all four sides).
 
 **How it works** (`js/matcher.js`, about 380 lines, no dependencies):
 
 1. The photo is shrunk to at most 200px on its longest side. Pixels that are mostly transparent are ignored.
 2. Colours are counted into coarse RGB buckets, then **k-means** (k = 4) groups those buckets in CIELAB, so “close” means “looks alike”. Starting centres are chosen deterministically (heaviest bucket first, then heavy-and-far), so the same photo always gives the same four colours. Each cluster’s colour is the average of its pixels, and its **share** is the fraction of the photo it covers.
 3. Every combination is scored against those colours with **CIEDE2000**. The photo’s colours are paired one-to-one with the combination’s colours; every pairing is tried (24 for a four-colour combination) and the cheapest kept. The cost is the average colour difference, weighted by each photo colour’s share. A 2- or 3-colour combination matches only some of the photo’s colours and may choose which; each colour it leaves out adds a penalty in proportion to its share, so the big colours win.
-4. The popup shows the four extracted colours in a flush row. Each one is named after the closest colour in the dictionary (by CIEDE2000). Click the name to type your own (up to 24 characters; Enter or leaving the field saves, Escape cancels). Clearing the name restores the dictionary default. Names reset to new defaults when you choose a new photo. Then come the top three combinations of 4, 3 and 2 colours, each with a “fit” percentage (100% means identical). 2- and 3-colour combinations only appear if they are a close match.
+4. The results screen shows the four extracted colours in a flush row. Each one is named after the closest colour in the dictionary (by CIEDE2000). Click the name to type your own (up to 24 characters; Enter or leaving the field saves, Escape cancels). Clearing the name restores the dictionary default. Names reset to new defaults when you choose a new photo. Then come the top three combinations of 4, 3 and 2 colours, each with a “fit” percentage (100% means identical). 2- and 3-colour combinations only appear if they are a close match.
 
 The dictionary’s own Lab values are D50 print data, so the matcher recomputes Lab (D65) from the sRGB hex of both the photo and the dictionary, using one formula.
 
-Each result is a combination strip, laid out like the strips in the colour popup, and opens that combination. Reopen the Sample photo popup and your last results are still there until you choose another photo.
+Each result is a combination strip, laid out like the strips in the colour popup, and opens that combination. Reopen the Sample photo popup and your last results are still there until you choose another photo. **New photo** goes back to the upload screen without changing the saved results until you pick a new file.
 
 **Save card.** A 1080 × 1350 PNG: the photo, centre-cropped to a 1080 × 1080 square, with a flush row of the extracted colours directly underneath (270 px tall, a quarter of the square). There is no padding, border, or title. Each bar is labelled with its name above its hex value, in small Courier, in white or black depending on the colour. The name is the closest dictionary colour by default, or your own if you renamed it, and is truncated with an ellipsis if it is too long for the bar. On phones with the Web Share API it opens the share sheet (choose “Save Image” to put it in Photos); everywhere else it downloads `color-card.png`.
 
@@ -75,7 +77,7 @@ Each result is a combination strip, laid out like the strips in the colour popup
 | `dropPenalty` | `20` | Cost, in ΔE, of leaving out a photo colour (scaled by its share). Higher favours combinations that use more of the photo. |
 | `zeroFitDeltaE` | `50` | The colour difference shown as 0% fit. |
 
-At the top of `js/match-ui.js`: `CARD.size` (the square photo's side, and the card's width; default 1080) and `CARD.rowRatio` (the colour row's height as a fraction of that side; default 0.25, so 270 px). The card is then `size` × `size × (1 + rowRatio)` (1080 × 1350). `NAME_MAX` (24) is the longest custom colour name. Clearing a name restores the dictionary default. `PHOTO_MAX` is the size of the copy of the photo kept for the card. The popup uses `--space`, `--close-bar-height` and `--combo-strip-height` like the other popups; its own styles are in `css/matcher.css`.
+At the top of `js/match-ui.js`: `CARD.size` (the square photo's side, and the card's width; default 1080) and `CARD.rowRatio` (the colour row's height as a fraction of that side; default 0.25, so 270 px). The card is then `size` × `size × (1 + rowRatio)` (1080 × 1350). `NAME_MAX` (24) is the longest custom colour name. Clearing a name restores the dictionary default. `PHOTO_MAX` is the size of the copy of the photo kept for the card. The popup uses `--space`, `--close-bar-height`, `--close-bar-border` and `--combo-strip-height` like the other popups; its own styles are in `css/matcher.css`.
 
 ## Typeface
 
@@ -128,6 +130,7 @@ On viewports narrower than `--mobile-max` (599px), `--space` is fixed at `0.75re
 | `--combo-list-gap` | `css/base.css` | `0` | Gap between combination plates in the colour popup (between columns on desktop, between rows on the phone). Default 0, so the plates sit flush and shrink to fit with no scrolling. | `0`–`0.75rem`. |
 | `--close-inset` | `css/base.css` 119 | `var(--space)` | Offset of the About Close button from the bottom-right of its panel. Follows `--space`. | Prefer leaving it as `var(--space)`. |
 | `--close-bar-height` | `css/base.css` 123 | `2.75rem` | Height of the full-width Close bar on colour and combination popups. Sized as a slim bottom margin, not as an equal row. | `2.25rem`–`3.5rem`. Stay at or above ~44px for a comfortable tap target. |
+| `--close-bar-border` | `css/base.css` | `1px solid var(--ink)` | Border of the full-width Close bar, on all four sides, on colour, combination, and photo-sampler popups. | Leave as a 1px ink stroke, or `0` to remove it. |
 | `--popup-span` | `css/base.css` 128 | measured (JS, whole pixels) | Height between the header and the footer, which every colour and combination popup fills. First-paint fallback is `100vh` minus the popup top and bottom insets. | Leave this to the script. |
 | `--mobile-max` | `css/base.css` 132 | `599px` | Below this width the colour grid may scroll, `--space` is fixed at `0.75rem`, and the colour popup lists combinations as stacked horizontal strips. Also read by `js/swatches.js`. | Update the `@media (max-width: 599px)` queries to the same number. |
 | `--popup-full-max` | `css/base.css` 133 | `640px` | Below this width the popup shadow is dropped; panels still start below the nav and stop at the footer. | Update the `@media (max-width: 640px)` queries to the same number. |
@@ -146,13 +149,13 @@ css/body.css        Page shell
 css/popup.css       Colour popup, #combo-N frame, About
 css/swatch.css      Colour grid, hover-name band, size-filter buttons
 css/combo.css       Combination plate bands, copy buttons, popup strips
-css/matcher.css     Photo matcher popup
+css/matcher.css     Photo sampler popup (upload step and results)
 js/data.js          Embedded dataset (no fetch)
 js/common.js
 js/swatches.js
 js/credits.js       About panel (open, close, and focus)
 js/matcher.js       Photo matcher maths: dominant colours, CIEDE2000, matching
-js/match-ui.js      Photo matcher popup and the saved card
+js/match-ui.js      Photo sampler popup (upload, results) and the saved card
 sw.js               Optional; used only over http(s)
 manifest.webmanifest
 fonts/              EB Garamond

@@ -27,7 +27,7 @@
   right: 0;
   bottom: var(--popup-bottom);
   left: 0;
-  background: none;
+  background: var(--paper);
   pointer-events: auto;
 }
 
@@ -36,7 +36,6 @@
   position: absolute;
   inset: var(--popup-inset);
   background: var(--paper);
-  box-shadow: 0 1.25rem 2.5rem rgba(0, 0, 0, 0.28);
   pointer-events: auto;
 }
 
@@ -78,8 +77,7 @@
   height: var(--close-bar-height);
   margin: 0;
   padding: 0;
-  border: 0;
-  border-top: 1px solid var(--ink);
+  border: var(--close-bar-border);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
@@ -194,12 +192,11 @@
 }
 
 /* Keep in sync with --popup-full-max. Popups still meet the header and
-   the footer; only the drop shadow is dropped. */
+   the footer. */
 @media (max-width: 640px) {
   .overlay-panel,
   .about-panel {
     inset: var(--popup-inset);
-    box-shadow: none;
   }
 }
 

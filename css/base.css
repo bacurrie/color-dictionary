@@ -133,9 +133,12 @@
      Close bar instead. */
   --close-inset: var(--space);
 
-  /* Full-width Close bar on colour and combination popups. Sized
-     as a slim bottom margin, not as a third equal row. */
+  /* Full-width Close bar on colour, combination, and photo-sampler
+     popups. Sized as a slim bottom margin, not as a third equal
+     row. --close-bar-border is the 1px ink stroke on all four
+     sides of the bar. */
   --close-bar-height: 2.75rem;
+  --close-bar-border: 1px solid var(--ink);
 
   /* Available height between the header and the footer. JS sets a
      whole-pixel value after measuring; this is the first-paint
