@@ -40,18 +40,6 @@
   pointer-events: auto;
 }
 
-/* Draw the 1px frame above descendants. outline sits under child
-   layers, so the colour field and #combo-N plate were hiding it. */
-.overlay-panel::after,
-.about-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--popup-outline);
-  pointer-events: none;
-  z-index: 20;
-}
-
 .overlay-panel,
 .about-panel {
   overflow: auto;
@@ -206,7 +194,7 @@
 }
 
 /* Keep in sync with --popup-full-max. Popups still meet the header and
-   the footer; only the drop shadow is dropped. The frame stays. */
+   the footer; only the drop shadow is dropped. */
 @media (max-width: 640px) {
   .overlay-panel,
   .about-panel {
@@ -245,7 +233,6 @@
   .overlay.is-color .mini-grid {
     flex: 1 1 auto;
     min-height: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
   }
 }

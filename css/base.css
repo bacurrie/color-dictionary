@@ -44,20 +44,31 @@
   /* ------------------------------------------------------------------
      Layout — tweak these. See README “Tweaking the layout”.
 
-     Page margins (--page-top / --page-bottom / --page-left /
-     --page-right) are the space from the window edges to the first
-     and last elements. Each edge has its own value.
+     Page margins are built from one unit, --page-margin, times
+     a ratio for each edge. Defaults are top 1.5, bottom 3,
+     left 1, and right 2. --page-top / --page-bottom /
+     --page-left / --page-right are the derived values.
 
      --space is the one gap between elements: header to the
      hover-name band, that band to the grid, grid to the footer,
      and the matching gaps inside popups.
      ------------------------------------------------------------------ */
 
-  /* Outer page margins. Change each edge independently. */
-  --page-top: clamp(1.75rem, 6.5vh, 4rem);
-  --page-bottom: clamp(1.25rem, 4.5vh, 3rem);
-  --page-left: clamp(1.75rem, 6vw, 5rem);
-  --page-right: clamp(1.75rem, 6vw, 5rem);
+  /* Outer page margins. --page-margin is the base unit (u).
+     Each edge is u times its ratio knob. The clamp keeps the
+     overall scale close to the previous insets: about 2.5rem
+     on a 1440px desktop and 0.85rem on a narrow phone.
+     Change the unit or a ratio; prefer not to edit the
+     derived --page-* edges directly. */
+  --page-margin: clamp(0.85rem, 2.8vw, 2.5rem);
+  --page-top-ratio: 1.5;
+  --page-bottom-ratio: 3;
+  --page-left-ratio: 1;
+  --page-right-ratio: 2;
+  --page-top: calc(var(--page-margin) * var(--page-top-ratio));
+  --page-bottom: calc(var(--page-margin) * var(--page-bottom-ratio));
+  --page-left: calc(var(--page-margin) * var(--page-left-ratio));
+  --page-right: calc(var(--page-margin) * var(--page-right-ratio));
 
   /* Shared gap between elements (not the page margins). */
   --space: clamp(0.75rem, 2.25vh, 1.35rem);
@@ -80,15 +91,11 @@
      --page-right rather than this. */
   --popup-inset: var(--popup-top) var(--popup-right) var(--popup-bottom) var(--popup-left);
 
-  /* 1px frame colour for popups. Painted on a ::after above content
-     so the colour field and combo plate cannot cover it. */
-  --popup-outline: var(--ink);
-
   /* Hover leader (fine pointer only): colour and thickness of the
      frame on a hovered or keyboard-focused swatch, and of the line
      from the swatch up to the hover name. --hover-leader-gap is the
      clearance along the line, just before the name box. */
-  --hover-line: var(--popup-outline);
+  --hover-line: var(--ink);
   --hover-line-width: 1px;
   --hover-leader-gap: 4px;
 
@@ -106,20 +113,20 @@
   --combo-pane-inset: var(--space);
 
   /* Compact combination strips inside the colour-selection popup.
-     Combos are arrayed bookshelf-style: one row of vertical,
-     flush colour stacks that fill the pane height. --combo-col-min
-     is the shortest a column may be; extra columns scroll the row
-     sideways. The gap between columns is --combo-list-gap
-     (follows --space). --combo-strip-height and
-     --combo-strip-width size the horizontal strips in the
-     photo matcher. --combo-strip-min is the shortest one colour
-     bar in those matcher strips. */
+     On tablet and desktop, combos are a single gapless row of
+     vertical colour stacks that fill the pane height and shrink
+     so every plate fits; the row never scrolls. Below
+     --mobile-max they become a gapless stack of horizontal
+     strips, also shrinking to fit with no scrolling.
+     --combo-list-gap is the space between those plates (0 by
+     default). --combo-strip-height and --combo-strip-width size
+     the horizontal strips in the photo matcher. --combo-strip-min
+     is the shortest one colour bar in those matcher strips. */
   --combo-strip-height: 2.15rem;
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
   --combo-strip-min: var(--combo-strip-height);
-  --combo-col-min: 4.5rem;
-  --combo-list-gap: var(--space);
+  --combo-list-gap: 0;
 
   /* Offset of the About Close button from the bottom-right of
      its panel. Colour and combination popups use the full-width
@@ -144,10 +151,6 @@
 /* Keep in sync with --mobile-max */
 @media (max-width: 599px) {
   :root {
-    --page-top: 0.85rem;
-    --page-bottom: 0.85rem;
-    --page-left: 1.1rem;
-    --page-right: 1.1rem;
     --space: 0.75rem;
   }
 }

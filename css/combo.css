@@ -184,10 +184,9 @@
   display: block;
 }
 
-/* Bookshelf: one row of vertical combination columns.
-   Columns share the pane height, sit side by side with --space
-   (via --combo-list-gap), and scroll horizontally when they
-   would shrink below --combo-col-min. */
+/* Bookshelf, tablet and desktop: one gapless row of vertical
+   combination columns. Columns share the pane height and shrink
+   so every plate fits; the row never scrolls. */
 .overlay.is-color .mini-grid {
   display: flex;
   flex-direction: row;
@@ -197,30 +196,15 @@
   flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
   padding: 0;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink-soft) transparent;
-}
-
-.overlay.is-color .mini-grid::-webkit-scrollbar {
-  height: 6px;
-}
-
-.overlay.is-color .mini-grid::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.overlay.is-color .mini-grid::-webkit-scrollbar-thumb {
-  background: var(--ink-soft);
 }
 
 .overlay.is-color .mini-plate {
-  flex: 1 0 var(--combo-col-min);
+  flex: 1 1 0;
   width: auto;
   height: auto;
-  min-width: var(--combo-col-min);
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -239,15 +223,47 @@
 }
 
 .overlay.is-color .mini-bars span {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: 100%;
+  min-width: 0;
   min-height: 0;
 }
 
 .overlay.is-color .mini-plate:hover .mini-bars,
 .overlay.is-color .mini-plate:focus-visible .mini-bars {
   outline: 1px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -1px;
+}
+
+/* Phone: a gapless stack of horizontal strips that fill the
+   pane and shrink to fit, with no scrolling. Keep in sync
+   with --mobile-max. */
+@media (max-width: 599px) {
+  .overlay.is-color .mini-grid {
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .overlay.is-color .mini-plate {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .overlay.is-color .mini-bars {
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+  }
+
+  .overlay.is-color .mini-bars span {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
 }
 
 /* Mobile: every combination is a 1×N stack. The panel always

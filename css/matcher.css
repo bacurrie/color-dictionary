@@ -1,6 +1,6 @@
 /* Photo matcher popup. Same frame as the other popups (see popup.css):
-   inset from the header and the footer, 1px white outline, and a
-   full-width Close bar along the bottom. */
+   inset from the header and the footer, and a full-width Close bar
+   along the bottom. */
 
 .match-overlay {
   position: fixed;
@@ -31,15 +31,6 @@
   background: var(--paper);
   color: var(--ink);
   pointer-events: auto;
-}
-
-.match-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--popup-outline);
-  pointer-events: none;
-  z-index: 20;
 }
 
 /* Scrolling content, with --space all round. */
@@ -213,8 +204,9 @@
 
 /* Result groups: compact horizontal strips (kept horizontal so
    many matches stay easy to scan; the colour popup arrays
-   combinations as vertical bookshelf columns). --combo-list-gap
-   between combinations, no gap between the colours in a strip. */
+   combinations as bookshelf columns on desktop, and as stacked
+   horizontal strips on the phone). --space between combinations,
+   no gap between the colours in a strip. */
 .match-group + .match-group {
   margin-top: var(--space);
 }
@@ -222,7 +214,7 @@
 .match-area-list .mini-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--combo-list-gap);
+  gap: var(--space);
 }
 
 .match-area-list .mini-plate {
