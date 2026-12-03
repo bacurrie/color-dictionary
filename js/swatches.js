@@ -4,6 +4,8 @@
   var D = window.Dict;
   var gridEl = document.getElementById("swatch-grid");
   var hoverNameEl = document.getElementById("hover-name");
+  var hoverLeader = document.getElementById("hover-leader");
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   var overlayEl = document.getElementById("overlay");
   var overlayBody = document.getElementById("overlay-body");
   var overlayClose = document.getElementById("overlay-close");
@@ -150,6 +152,7 @@
 
   function showLabel(color) {
     if (hoverNameEl) hoverNameEl.textContent = color ? color.name : "";
+    syncHoverChrome();
   }
 
   function refreshLabel() {
@@ -167,6 +170,110 @@
     hoverFrozen = true;
     hoveredId = null;
     showLabel(null);
+  }
+
+  function hoverEffectOn() {
+    return finePointer.matches
+      && !document.body.classList.contains("overlay-open")
+      && !document.body.classList.contains("about-open")
+      && !hoverFrozen
+      && hoveredId
+      && hoverNameEl
+      && hoverNameEl.textContent;
+  }
+
+  function clearHoverChrome() {
+    var chips = gridEl.querySelectorAll(".chip.is-hover");
+    for (var i = 0; i < chips.length; i++) chips[i].classList.remove("is-hover");
+    if (hoverLeader) {
+      hoverLeader.setAttribute("hidden", "");
+      while (hoverLeader.firstChild) hoverLeader.removeChild(hoverLeader.firstChild);
+    }
+  }
+
+  /* Snap to a device pixel so a 1px stroke stays crisp. Odd widths
+     sit on the .5 offset; even widths sit on whole pixels. */
+  function snap(n, width) {
+    var w = width || 1;
+    return Math.round(n) + (w % 2 ? 0.5 : 0);
+  }
+
+  /* Orthogonal leader: a vertical from the swatch up to the gutter
+     under the name row, a horizontal along that gutter, then a short
+     vertical up to the name. If the swatch sits under the name, the
+     horizontal collapses and the line is a single vertical. */
+  function syncHoverChrome() {
+    if (!hoverEffectOn()) {
+      clearHoverChrome();
+      return;
+    }
+    var chip = gridEl.querySelector('.chip[data-color-id="' + hoveredId + '"]');
+    if (!chip || chip.hidden) {
+      clearHoverChrome();
+      return;
+    }
+    var chips = gridEl.querySelectorAll(".chip");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("is-hover", chips[i] === chip);
+    }
+    if (!hoverLeader) return;
+
+    var chipR = chip.getBoundingClientRect();
+    var nameR = hoverNameEl.getBoundingClientRect();
+    if (chipR.width < 1 || nameR.width < 1) {
+      clearHoverChrome();
+      return;
+    }
+
+    var styles = getComputedStyle(document.documentElement);
+    var width = parseFloat(styles.getPropertyValue("--hover-line-width")) || 1;
+    var gap = parseFloat(styles.getPropertyValue("--hover-leader-gap"));
+    if (isNaN(gap)) gap = 4;
+
+    var sx = chipR.left + chipR.width / 2;
+    var sy = chipR.top;
+    var lx = nameR.left + nameR.width / 2;
+    var ly = nameR.bottom + gap;
+    if (ly >= sy - 1) {
+      hoverLeader.setAttribute("hidden", "");
+      while (hoverLeader.firstChild) hoverLeader.removeChild(hoverLeader.firstChild);
+      return;
+    }
+
+    var row = document.querySelector(".hover-row");
+    var railY;
+    if (row) {
+      var rowR = row.getBoundingClientRect();
+      var padBottom = parseFloat(getComputedStyle(row).paddingBottom) || 0;
+      railY = rowR.bottom - padBottom / 2;
+    } else {
+      railY = (ly + sy) / 2;
+    }
+    if (railY <= ly || railY >= sy) railY = (ly + sy) / 2;
+
+    var sxS = snap(sx, width);
+    var syS = snap(sy, width);
+    var lxS = snap(lx, width);
+    var lyS = snap(ly, width);
+    var railS = snap(railY, width);
+    var underLabel = sx >= nameR.left && sx <= nameR.right;
+    var d = underLabel
+      ? "M " + sxS + " " + syS + " L " + sxS + " " + lyS
+      : "M " + sxS + " " + syS + " L " + sxS + " " + railS +
+        " L " + lxS + " " + railS + " L " + lxS + " " + lyS;
+
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    hoverLeader.setAttribute("width", String(vw));
+    hoverLeader.setAttribute("height", String(vh));
+    hoverLeader.setAttribute("viewBox", "0 0 " + vw + " " + vh);
+    var path = hoverLeader.querySelector("path");
+    if (!path) {
+      path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      hoverLeader.appendChild(path);
+    }
+    path.setAttribute("d", d);
+    hoverLeader.removeAttribute("hidden");
   }
 
   function setSelectedChip(colorId) {
@@ -302,9 +409,18 @@
   filterSize = sizeFromUrl();
   renderGrid();
   apply();
-  window.addEventListener("resize", layoutGrid);
+  function onLayout() {
+    layoutGrid();
+    syncHoverChrome();
+  }
+  window.addEventListener("resize", onLayout);
   if (window.ResizeObserver) {
-    new ResizeObserver(layoutGrid).observe(gridEl);
+    new ResizeObserver(onLayout).observe(gridEl);
+  }
+  if (finePointer.addEventListener) {
+    finePointer.addEventListener("change", syncHoverChrome);
+  } else if (finePointer.addListener) {
+    finePointer.addListener(syncHoverChrome);
   }
 
   gridEl.addEventListener("pointermove", function (ev) {

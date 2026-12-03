@@ -84,6 +84,14 @@
      so the colour field and combo plate cannot cover it. */
   --popup-outline: var(--ink);
 
+  /* Hover leader (fine pointer only): colour and thickness of the
+     frame on a hovered or keyboard-focused swatch, and of the line
+     from the swatch up to the hover name. --hover-leader-gap is the
+     space under the name where the line stops. */
+  --hover-line: var(--popup-outline);
+  --hover-line-width: 1px;
+  --hover-leader-gap: 4px;
+
   /* Gap between swatch-page chips. The grid JS reads this too. */
   --swatch-grid-gap: 2px;
 
