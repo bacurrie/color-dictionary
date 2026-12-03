@@ -1,19 +1,22 @@
-/* Site footer: size filters on the left, About on the right.
-   Top rule matches the nav. */
+/* Site footer: 2 < 3 < 4 < ALL on the left, SAMPLE PHOTO
+   centred in the bar, About on the right. */
 
 .site-footer {
   position: relative;
   z-index: 60;
   flex-shrink: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: nowrap;
+  column-gap: 0.75rem;
   padding: var(--rule-gap) var(--page-right) var(--page-bottom) var(--page-left);
-  border-top: 1px solid var(--rule);
   background: var(--paper);
   color: var(--ink);
+}
+
+.site-footer .size-filter {
+  justify-self: start;
+  min-width: 0;
 }
 
 .site-footer a {
@@ -22,4 +25,45 @@
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+/* Sits in the middle column so it is centred in the footer. */
+.footer-sample {
+  justify-self: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.site-footer .js-about {
+  justify-self: end;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Keep 2 < 3 < 4 < ALL, SAMPLE PHOTO and About on one row on a small phone. */
+@media (max-width: 599px) {
+  .site-footer {
+    column-gap: 0.35rem;
+  }
+
+  .site-footer a {
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+  }
+
+  .site-footer .size-filter {
+    gap: 0;
+  }
+
+  .site-footer .size-sep {
+    font-size: 0.6rem;
+  }
+
+  .site-footer .size-btn {
+    flex: 0 0 auto;
+    font-size: 0.6rem;
+    padding: 0.3rem 0.1rem;
+    min-width: 1.15rem;
+    letter-spacing: 0.06em;
+  }
 }

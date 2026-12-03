@@ -1,0 +1,330 @@
+/* Photo matcher popup. Same frame as the other popups (see popup.css):
+   inset from the header and the footer, and a full-width Close bar
+   along the bottom. */
+
+.match-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.match-overlay[hidden] {
+  display: none;
+}
+
+.match-backdrop {
+  position: absolute;
+  top: var(--header-bottom);
+  right: 0;
+  bottom: var(--popup-bottom);
+  left: 0;
+  pointer-events: auto;
+}
+
+.match-panel {
+  position: absolute;
+  inset: var(--popup-inset);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+
+/* Scrolling content, with --space all round. */
+.match-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+}
+
+/* Flex children must not shrink, or the scrolling body squashes them. */
+.match-body > * {
+  flex: 0 0 auto;
+}
+
+.match-intro h2 {
+  margin: 0 0 var(--rule-gap);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.match-intro p {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.match-body h3 {
+  margin: 0 0 var(--rule-gap);
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.match-pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+
+/* The real file inputs are visually hidden; their labels look like
+   the site's buttons and show the focus ring. */
+.match-file label {
+  display: inline-block;
+  padding: 0.7rem 1.1rem;
+}
+
+.match-file input:focus-visible + label {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.match-status {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* Two columns on tablet and desktop; one on mobile. */
+.match-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "palette list"
+    "card list";
+  grid-template-rows: auto 1fr;
+  gap: var(--space);
+  align-items: start;
+}
+
+.match-results[hidden] {
+  display: none;
+}
+
+.match-area-palette { grid-area: palette; min-width: 0; }
+.match-area-list { grid-area: list; min-width: 0; }
+.match-area-card { grid-area: card; min-width: 0; }
+
+/* Extracted palette: a flush row, no gaps between the swatches. */
+.match-palette {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+}
+
+.match-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 5.5rem;
+  padding: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  border: 0;
+}
+
+.match-chip-hex {
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+.match-chip-note {
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.match-chip-name {
+  min-width: 0;
+  margin-top: auto;
+}
+
+.match-chip .js-name-btn,
+.match-chip .match-name-input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.match-chip .js-name-btn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.match-chip .js-name-btn:hover,
+.match-chip .match-name-input:hover {
+  background: none;
+  color: inherit;
+  border: 0;
+}
+
+.match-chip .js-name-btn:focus-visible,
+.match-chip .match-name-input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.match-chip .match-name-input {
+  cursor: text;
+  min-width: 0;
+}
+
+/* Result groups: compact horizontal strips (kept horizontal so
+   many matches stay easy to scan; the colour popup arrays
+   combinations as bookshelf columns on desktop, and as stacked
+   horizontal strips on the phone). --space between combinations,
+   no gap between the colours in a strip. */
+.match-group + .match-group {
+  margin-top: var(--space);
+}
+
+.match-area-list .mini-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space);
+}
+
+.match-area-list .mini-plate {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: stretch;
+}
+
+.match-area-list .mini-bars {
+  width: 100%;
+  height: var(--combo-strip-height);
+  min-height: var(--combo-strip-min);
+  gap: 0;
+}
+
+.match-area-list .mini-plate:hover .mini-bars,
+.match-area-list .mini-plate:focus-visible .mini-bars {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.match-fit {
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.match-none {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.match-card {
+  display: block;
+  width: min(100%, 18rem);
+  height: auto;
+  margin-bottom: var(--space);
+  border: 1px solid var(--rule-strong);
+}
+
+.match-card[hidden] {
+  display: none;
+}
+
+.match-save {
+  padding: 0.7rem 1.1rem;
+}
+
+.match-save:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.match-save:disabled:hover {
+  background: none;
+  color: inherit;
+  border-color: var(--rule-strong);
+}
+
+/* Full-width Close bar, as in the colour and combination popups. */
+.match-close {
+  position: relative;
+  flex: 0 0 var(--close-bar-height);
+  width: 100%;
+  height: var(--close-bar-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 7;
+}
+
+.match-close:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.match-close:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+
+/* Keep in sync with --popup-full-max and --mobile-max. */
+@media (max-width: 720px) {
+  .match-results {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "palette"
+      "list"
+      "card";
+    grid-template-rows: none;
+  }
+
+  .match-card {
+    width: min(100%, 16rem);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .match-file label,
+  .match-save,
+  .js-match-combo {
+    min-height: 2.75rem;
+  }
+}
+

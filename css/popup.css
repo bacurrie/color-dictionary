@@ -40,18 +40,6 @@
   pointer-events: auto;
 }
 
-/* Draw the 1px frame above descendants. outline sits under child
-   layers, so the colour field and #combo-N plate were hiding it. */
-.overlay-panel::after,
-.about-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--popup-outline);
-  pointer-events: none;
-  z-index: 20;
-}
-
 .overlay-panel,
 .about-panel {
   overflow: auto;
@@ -131,7 +119,9 @@
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr;
   gap: var(--combo-box-gap);
+  padding: var(--combo-pane-inset);
   min-height: 0;
+  box-sizing: border-box;
 }
 
 .color-stage {
@@ -140,19 +130,27 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: flex-end;
+  padding: var(--combo-pane-inset);
+  box-sizing: border-box;
 }
 
 .color-meta {
-  padding: var(--space);
+  padding: 0;
   max-width: 36rem;
+  text-align: right;
 }
 
 .color-stage .swatch-name,
 .color-stage .swatch-hex,
 .color-stage .swatch-meta {
   display: block;
+  text-align: right;
+}
+
+.color-stage .swatch-actions {
+  justify-content: flex-end;
 }
 
 .about-panel {
@@ -195,8 +193,8 @@
   text-underline-offset: 0.12em;
 }
 
-/* Keep in sync with --popup-full-max. Popups still meet the nav and
-   footer rules; only the drop shadow is dropped. The frame stays. */
+/* Keep in sync with --popup-full-max. Popups still meet the header and
+   the footer; only the drop shadow is dropped. */
 @media (max-width: 640px) {
   .overlay-panel,
   .about-panel {
@@ -210,10 +208,11 @@
    the Close bar is the slim bottom margin. */
 @media (max-width: 720px) {
   .overlay.is-color .color-select {
-    gap: 0;
+    gap: var(--combo-pane-inset);
     display: grid;
     grid-template-rows: 1fr 1fr;
     grid-template-columns: 1fr;
+    padding: var(--combo-pane-inset);
   }
 
   .overlay.is-color .color-stage,
@@ -228,12 +227,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: var(--space);
+    padding: 0;
   }
 
   .overlay.is-color .mini-grid {
     flex: 1 1 auto;
     min-height: 0;
-    overflow: auto;
+    overflow: hidden;
   }
 }

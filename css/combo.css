@@ -140,7 +140,7 @@
   overflow: hidden;
   background: var(--paper);
   color: var(--ink);
-  padding: var(--space);
+  padding: 0;
 }
 
 .combo-strip h2 {
@@ -184,43 +184,90 @@
   display: block;
 }
 
+/* Bookshelf, tablet and desktop: one gapless row of vertical
+   combination columns. Columns share the pane height and shrink
+   so every plate fits; the row never scrolls. */
 .overlay.is-color .mini-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--combo-list-columns), minmax(0, 1fr));
-  grid-auto-rows: minmax(var(--combo-strip-min), 1fr);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
   gap: var(--combo-list-gap);
   flex: 1 1 auto;
   min-height: 0;
-  overflow: auto;
-  align-content: stretch;
+  min-width: 0;
+  overflow: hidden;
   padding: 0;
 }
 
-.overlay.is-color .mini-grid[data-cols="1"] {
-  grid-template-columns: 1fr;
-}
-
 .overlay.is-color .mini-plate {
-  width: 100%;
-  height: 100%;
-  min-height: var(--combo-strip-min);
+  flex: 1 1 0;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
 }
 
 .overlay.is-color .mini-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   width: 100%;
   flex: 1 1 auto;
-  height: auto;
-  min-height: var(--combo-strip-min);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.overlay.is-color .mini-bars span {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .overlay.is-color .mini-plate:hover .mini-bars,
 .overlay.is-color .mini-plate:focus-visible .mini-bars {
   outline: 1px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -1px;
+}
+
+/* Phone: a gapless stack of horizontal strips that fill the
+   pane and shrink to fit, with no scrolling. Keep in sync
+   with --mobile-max. */
+@media (max-width: 599px) {
+  .overlay.is-color .mini-grid {
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .overlay.is-color .mini-plate {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .overlay.is-color .mini-bars {
+    flex-direction: row;
+    width: 100%;
+    height: 100%;
+  }
+
+  .overlay.is-color .mini-bars span {
+    flex: 1 1 0;
+    width: auto;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
 }
 
 /* Mobile: every combination is a 1×N stack. The panel always
-   fills the space between the nav and footer rules; the bars
+   fills the space between the header and the footer; the bars
    share the area above the Close bar equally, so 2- and
    3-colour plates have taller bars than a 4-colour plate. */
 @media (max-width: 720px) {

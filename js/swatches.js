@@ -16,13 +16,6 @@
   var lastFocus = null;
   var filterSize = 0; /* 0 = all, else 2, 3, or 4 */
 
-  /* On tablet/desktop, combination lists with this many plates or
-     fewer render as a single column; longer lists use
-     --combo-list-columns (2). 6 is the median number of plates
-     per colour, and a single column of six still reads as a list
-     rather than a sparse two-column grid. */
-  var ONE_COLUMN_MAX = 6;
-
   var colorSizes = {};
   D.DATA.combinations.forEach(function (combo) {
     var n = combo.colors.length;
@@ -185,6 +178,7 @@
     return finePointer.matches
       && !document.body.classList.contains("overlay-open")
       && !document.body.classList.contains("about-open")
+      && !document.body.classList.contains("match-open")
       && !hoverFrozen
       && hoveredId
       && hoverNameEl
@@ -335,9 +329,7 @@
     overlayEl.classList.add("is-color");
     var ink = D.contrastInk(color.hex);
     var combos = combosForColor(color);
-    var heading = combos.length + " combination" + (combos.length === 1 ? "" : "s");
-    if (filterSize) heading += " of " + filterSize;
-    heading += " with " + D.escapeHtml(color.name);
+    var heading = "found in " + combos.length + " combination" + (combos.length === 1 ? "" : "s");
     overlayBody.innerHTML =
       '<div class="color-select">' +
       '<div class="color-stage" style="background:' + color.hex + ";color:" + ink + '">' +
@@ -352,7 +344,7 @@
       "</span></div></div>" +
       '<div class="combo-strip">' +
       "<h2>" + heading + "</h2>" +
-      '<div class="mini-grid"' + (combos.length <= ONE_COLUMN_MAX ? ' data-cols="1"' : "") + '>' +
+      '<div class="mini-grid">' +
       combos.map(function (c) { return D.renderMiniPlate(c, { compact: true }); }).join("") + "</div>" +
       "</div></div>";
     setSelectedChip(color.id);
@@ -425,6 +417,15 @@
     history.pushState({}, "", pageUrl("combo-" + id));
     apply();
   }
+
+  /* Used by the photo matcher (js/match-ui.js): open a plate, first
+     clearing the size filter if it would hide that plate. */
+  D.openComboAnywhere = function (id) {
+    var combo = D.comboById(id);
+    if (!combo) return;
+    if (filterSize && combo.colors.length !== filterSize) setFilter(0, false);
+    openCombo(id);
+  };
 
   filterSize = sizeFromUrl();
   renderGrid();

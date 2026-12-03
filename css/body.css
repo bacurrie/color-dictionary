@@ -18,7 +18,7 @@ body.page-swatches {
 }
 
 /* Keep in sync with --mobile-max. The grid wrap scrolls;
-   the hover-name band stays pinned under the nav. */
+   the hover-name band stays pinned under the header. */
 @media (max-width: 599px) {
   body.page-swatches .swatch-main {
     overflow: hidden;
