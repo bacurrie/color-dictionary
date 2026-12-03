@@ -16,6 +16,13 @@
   var lastFocus = null;
   var filterSize = 0; /* 0 = all, else 2, 3, or 4 */
 
+  /* On tablet/desktop, combination lists with this many plates or
+     fewer render as a single column; longer lists use
+     --combo-list-columns (2). 6 is the median number of plates
+     per colour, and a single column of six still reads as a list
+     rather than a sparse two-column grid. */
+  var ONE_COLUMN_MAX = 6;
+
   var colorSizes = {};
   D.DATA.combinations.forEach(function (combo) {
     var n = combo.colors.length;
@@ -345,7 +352,8 @@
       "</span></div></div>" +
       '<div class="combo-strip">' +
       "<h2>" + heading + "</h2>" +
-      '<div class="mini-grid">' + combos.map(function (c) { return D.renderMiniPlate(c, { compact: true }); }).join("") + "</div>" +
+      '<div class="mini-grid"' + (combos.length <= ONE_COLUMN_MAX ? ' data-cols="1"' : "") + '>' +
+      combos.map(function (c) { return D.renderMiniPlate(c, { compact: true }); }).join("") + "</div>" +
       "</div></div>";
     setSelectedChip(color.id);
     document.title = color.name + " — A Dictionary of Color Combinations";

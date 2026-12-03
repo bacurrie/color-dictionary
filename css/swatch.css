@@ -7,6 +7,9 @@
   flex-direction: column;
 }
 
+/* Sits under the nav rule, left-aligned at the page margin.
+   The band is reserved even when the name is empty, so the grid
+   does not jump. */
 .hover-row {
   position: relative;
   flex-shrink: 0;
@@ -20,8 +23,6 @@ body.about-open .hover-row {
   visibility: hidden;
 }
 
-/* Name sits on the left of the hover band, at the page margin.
-   min-height keeps the band from jumping when the name is empty. */
 .hover-label {
   display: flex;
   flex-direction: column;
@@ -34,8 +35,8 @@ body.about-open .hover-row {
   z-index: 11;
 }
 
-/* Leader line from a hovered swatch up to the name. Pointer events
-   stay off so it never blocks the grid or the footer filters. */
+/* Leader line from a hovered swatch up to the name. Pointer
+   events stay off so it never blocks the grid or the footer. */
 .hover-leader {
   position: fixed;
   inset: 0;
@@ -131,7 +132,6 @@ body.about-open .chip.is-hover::after {
 }
 
 .swatch-grid-wrap {
-
   flex: 1;
   min-height: 0;
   padding: 0 var(--page-right) var(--space) var(--page-left);
@@ -216,7 +216,9 @@ body.page-swatches .chip:focus-visible {
 /* Keep in sync with --mobile-max */
 @media (max-width: 599px) {
   .swatch-grid-wrap {
-    flex: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
     padding: 0 var(--page-right) var(--space) var(--page-left);
   }
 

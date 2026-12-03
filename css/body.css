@@ -17,9 +17,10 @@ body.page-swatches {
   background: var(--paper);
 }
 
-/* Keep in sync with --mobile-max */
+/* Keep in sync with --mobile-max. The grid wrap scrolls;
+   the hover-name band stays pinned under the nav. */
 @media (max-width: 599px) {
   body.page-swatches .swatch-main {
-    overflow: auto;
+    overflow: hidden;
   }
 }
