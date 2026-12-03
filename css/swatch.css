@@ -76,15 +76,6 @@ body.about-open .hover-row {
   line-height: 1.15;
 }
 
-.hover-hex {
-  font-family: var(--sans);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  line-height: 1.2;
-}
-
 .swatch-grid-wrap {
 
   flex: 1;

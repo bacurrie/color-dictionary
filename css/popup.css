@@ -139,8 +139,41 @@
   line-height: 1.5;
 }
 
-.about-panel p:last-child {
+.about-panel p:last-child,
+.about-panel ul:last-child {
   margin-bottom: 0;
+}
+
+.about-panel h3,
+.about-panel h4,
+.about-panel h5,
+.about-panel h6 {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.about-panel ul {
+  margin: 0 0 0.85rem;
+  padding-left: 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.about-panel li + li {
+  margin-top: 0.25rem;
+}
+
+.about-panel a {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.about-panel code {
+  font-family: var(--sans);
+  font-size: 0.88em;
 }
 
 /* Keep in sync with --popup-full-max. Popups still meet the nav and

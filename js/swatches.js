@@ -4,11 +4,12 @@
   var D = window.Dict;
   var gridEl = document.getElementById("swatch-grid");
   var hoverNameEl = document.getElementById("hover-name");
-  var hoverHexEl = document.getElementById("hover-hex");
   var overlayEl = document.getElementById("overlay");
   var overlayBody = document.getElementById("overlay-body");
   var overlayClose = document.getElementById("overlay-close");
   var hoveredId = null;
+  var hoverFrozen = false;
+  var ignoreFocus = false;
   var selectedId = null;
   var lastFocus = null;
   var filterSize = 0; /* 0 = all, else 2, 3, or 4 */
@@ -148,19 +149,24 @@
   }
 
   function showLabel(color) {
-    if (!color) {
-      hoverNameEl.textContent = "";
-      hoverHexEl.textContent = "";
-      return;
-    }
-    hoverNameEl.textContent = color.name;
-    hoverHexEl.textContent = D.formatHex(color.hex);
+    if (hoverNameEl) hoverNameEl.textContent = color ? color.name : "";
   }
 
   function refreshLabel() {
+    if (hoverFrozen) {
+      showLabel(null);
+      return;
+    }
     if (hoveredId) showLabel(D.colorById(hoveredId));
-    else if (selectedId) showLabel(D.colorById(selectedId));
     else showLabel(null);
+  }
+
+  /* Hide the hover name until the pointer moves onto a swatch again
+     (or a chip receives focus from the keyboard). */
+  function freezeHover() {
+    hoverFrozen = true;
+    hoveredId = null;
+    showLabel(null);
   }
 
   function setSelectedChip(colorId) {
@@ -185,13 +191,16 @@
     overlayBody.innerHTML = "";
     document.body.classList.remove("overlay-open");
     setSelectedChip(null);
+    freezeHover();
     document.title = "A Dictionary of Color Combinations";
     if (fromUser) {
       history.pushState({}, "", pageUrl());
     }
     if (lastFocus && lastFocus.focus) {
+      ignoreFocus = true;
       lastFocus.focus();
       lastFocus = null;
+      ignoreFocus = false;
     }
   }
 
@@ -298,7 +307,16 @@
     new ResizeObserver(layoutGrid).observe(gridEl);
   }
 
+  gridEl.addEventListener("pointermove", function (ev) {
+    var chip = ev.target.closest(".chip");
+    if (!chip || !gridEl.contains(chip) || chip.hidden) return;
+    hoverFrozen = false;
+    hoveredId = Number(chip.getAttribute("data-color-id"));
+    refreshLabel();
+  });
+
   gridEl.addEventListener("pointerover", function (ev) {
+    if (hoverFrozen) return;
     var chip = ev.target.closest(".chip");
     if (!chip || !gridEl.contains(chip) || chip.hidden) return;
     hoveredId = Number(chip.getAttribute("data-color-id"));
@@ -315,8 +333,10 @@
   });
 
   gridEl.addEventListener("focusin", function (ev) {
+    if (ignoreFocus) return;
     var chip = ev.target.closest(".chip");
     if (!chip) return;
+    hoverFrozen = false;
     hoveredId = Number(chip.getAttribute("data-color-id"));
     refreshLabel();
   });
@@ -354,6 +374,7 @@
       ev.stopPropagation();
       var color = D.colorById(Number(chip.getAttribute("data-color-id")));
       if (!color) return;
+      freezeHover();
       lastFocus = chip;
       D.copyColor(color, ev.shiftKey);
       history.pushState({}, "", pageUrl("color-" + color.slug));

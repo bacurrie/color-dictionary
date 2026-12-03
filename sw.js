@@ -1,6 +1,6 @@
 /* Precaches the site so it can be installed and used offline when served over http(s).
    Service workers do not run on file:// — opening index.html directly still works without this. */
-var CACHE = "color-dictionary-v12";
+var CACHE = "color-dictionary-v13";
 var ASSETS = [
   "./",
   "./index.html",
@@ -15,7 +15,9 @@ var ASSETS = [
   "./js/data.js",
   "./js/common.js",
   "./js/swatches.js",
+  "./js/markdown.js",
   "./js/credits.js",
+  "./about.md",
   "./fonts/eb-garamond-400.woff2",
   "./fonts/eb-garamond-400i.woff2",
   "./fonts/eb-garamond-600.woff2",

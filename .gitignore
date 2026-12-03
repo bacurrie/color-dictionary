@@ -1,0 +1,10 @@
+.DS_Store
+**/.DS_Store
+Thumbs.db
+Desktop.ini
+*~
+*.swp
+*.swo
+.idea/
+.vscode/
+*.code-workspace

@@ -1,16 +1,24 @@
-/* About panel: credits for Wada, colorcombinations.org, and mattdesl. */
+/* About panel: fetches about.md and renders it with js/markdown.js. */
 (function () {
   "use strict";
+
+  var ABOUT_SRC = "about.md";
+
+  /* Shown when about.md cannot be fetched (typical on file://). */
+  var fallbackMd =
+    "## About\n\n" +
+    "The full About text is in [about.md](about.md). It loads when this site is served over the web " +
+    "(for example, run `python3 -m http.server` in this folder). Opening the HTML file directly cannot fetch it.\n\n" +
+    "Data: [The Dictionary of Color Combinations](https://colorcombinations.org/data/) (colorcombinations.org), CC BY 4.0. " +
+    "CMYK, Lab, and volume order from [mattdesl/dictionary-of-colour-combinations](https://github.com/mattdesl/dictionary-of-colour-combinations) (MIT). " +
+    "Copyright (c) 2020 Matt DesLauriers.\n";
 
   var overlayHtml =
     '<div id="about-overlay" class="about-overlay" hidden>' +
       '<div class="about-backdrop js-about-close" aria-hidden="true"></div>' +
       '<div class="about-panel" role="dialog" aria-modal="true" aria-labelledby="about-title" tabindex="-1">' +
         '<button type="button" class="about-close js-about-close" aria-label="Close">Close</button>' +
-        '<h2 id="about-title">About</h2>' +
-        '<p>An offline companion to Sanzo Wada’s <cite>A Dictionary of Color Combinations</cite> (1933, six volumes). Modern reprint: Seigensha Art Publishing, 2010.</p>' +
-        '<p>This site is an independent reference and is not affiliated with, endorsed by, or connected to Seigensha Art Publishing or the Wada estate.</p>' +
-        '<p>Data: <a href="https://colorcombinations.org/data/">The Dictionary of Color Combinations</a> (colorcombinations.org), CC BY 4.0. CMYK, Lab, and volume order from <a href="https://github.com/mattdesl/dictionary-of-colour-combinations">mattdesl/dictionary-of-colour-combinations</a> (MIT). Copyright (c) 2020 Matt DesLauriers.</p>' +
+        '<div class="about-body"></div>' +
       '</div>' +
     '</div>';
 
@@ -18,6 +26,51 @@
 
   function overlay() {
     return document.getElementById("about-overlay");
+  }
+
+  function aboutBody() {
+    var el = overlay();
+    return el ? el.querySelector(".about-body") : null;
+  }
+
+  function setAboutHtml(html) {
+    var body = aboutBody();
+    if (!body) return;
+    body.innerHTML = html;
+    var heading = body.querySelector("h1, h2, h3, h4, h5, h6");
+    if (heading) {
+      heading.id = "about-title";
+    } else {
+      var title = document.createElement("h2");
+      title.id = "about-title";
+      title.textContent = "About";
+      body.insertBefore(title, body.firstChild);
+    }
+  }
+
+  function renderMarkdown(md) {
+    var parse = window.markdownToHtml;
+    if (typeof parse === "function") {
+      setAboutHtml(parse(md));
+    } else {
+      setAboutHtml("<p>About text could not be rendered.</p>");
+    }
+  }
+
+  function loadAbout() {
+    renderMarkdown(fallbackMd);
+    if (location.protocol === "file:" || typeof fetch !== "function") return;
+    fetch(ABOUT_SRC)
+      .then(function (res) {
+        if (!res.ok) throw new Error("about.md " + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        renderMarkdown(text);
+      })
+      .catch(function () {
+        renderMarkdown(fallbackMd);
+      });
   }
 
   function openAbout(ev) {
@@ -46,6 +99,7 @@
       wrap.innerHTML = overlayHtml;
       document.body.appendChild(wrap.firstChild);
     }
+    loadAbout();
 
     var links = document.querySelectorAll(".js-about");
     for (var i = 0; i < links.length; i++) {
