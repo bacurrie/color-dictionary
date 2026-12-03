@@ -1,7 +1,8 @@
-/* Photo matcher — the panel, and the card that can be saved.
-   The maths is in matcher.js. Nothing here touches the network: the
-   photo is read, shrunk and measured inside the page, and never sent
-   anywhere. The panel's HTML is in index.html (id="match-overlay"). */
+/* Photo sampler — the upload step, the results panel, and the card
+   that can be saved. The maths is in matcher.js. Nothing here touches
+   the network: the photo is read, shrunk and measured inside the page,
+   and never sent anywhere. The panel's HTML is in index.html
+   (id="match-overlay"). */
 (function () {
   "use strict";
 
@@ -28,13 +29,18 @@
   var overlay = document.getElementById("match-overlay");
   if (!overlay) return;
   var panel = overlay.querySelector(".match-panel");
+  var bodyEl = overlay.querySelector(".match-body");
   var closeBtn = document.getElementById("match-close");
-  var statusEl = document.getElementById("match-status");
+  var uploadEl = document.getElementById("match-upload");
+  var dropEl = document.getElementById("match-drop");
   var resultsEl = document.getElementById("match-results");
   var paletteEl = document.getElementById("match-palette");
   var groupsEl = document.getElementById("match-groups");
   var cardEl = document.getElementById("match-card");
   var saveBtn = document.getElementById("match-save");
+  var newBtn = document.getElementById("match-new");
+  var fileInput = document.getElementById("match-file");
+  var cameraInput = document.getElementById("match-camera");
 
   var state = {
     photo: null,      /* canvas holding the photo, for the card */
@@ -57,6 +63,20 @@
     });
   }
 
+  /* ---------- screens ---------- */
+
+  function showUpload() {
+    uploadEl.hidden = false;
+    resultsEl.hidden = true;
+    bodyEl.classList.remove("is-results");
+  }
+
+  function showResults() {
+    uploadEl.hidden = true;
+    resultsEl.hidden = false;
+    bodyEl.classList.add("is-results");
+  }
+
   /* ---------- open and close ---------- */
 
   function open(ev) {
@@ -64,6 +84,8 @@
     state.opener = document.activeElement;
     overlay.hidden = false;
     document.body.classList.add("match-open");
+    if (state.results) showResults();
+    else showUpload();
     closeBtn.focus();
   }
 
@@ -107,7 +129,8 @@
   /* ---------- reading the photo ---------- */
 
   function say(text) {
-    statusEl.textContent = text;
+    var nodes = overlay.querySelectorAll(".match-status");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = text;
   }
 
   function scaled(img, max) {
@@ -144,10 +167,11 @@
       state.custom = state.palette.map(function () { return ""; });
       state.results = M.matchPalette(state.palette);
       renderResults();
+      showResults();
       say("Found " + state.palette.length + " dominant colours and " +
         countResults(state.results) + " matching combinations.");
     }).catch(function () {
-      resultsEl.hidden = true;
+      showUpload();
       say("That file could not be read as a picture, or it has no visible pixels. Try a JPEG, PNG or WebP.");
     });
   }
@@ -405,12 +429,71 @@
 
   saveBtn.addEventListener("click", save);
 
-  document.getElementById("match-file").addEventListener("change", function (ev) {
+  fileInput.addEventListener("change", function (ev) {
     onFile(ev.target.files && ev.target.files[0]);
     ev.target.value = "";
   });
-  document.getElementById("match-camera").addEventListener("change", function (ev) {
+  cameraInput.addEventListener("change", function (ev) {
     onFile(ev.target.files && ev.target.files[0]);
     ev.target.value = "";
   });
+
+  newBtn.addEventListener("click", function () {
+    showUpload();
+    say("");
+    if (dropEl) dropEl.focus();
+  });
+
+  function isImageFile(file) {
+    return file && (!file.type || file.type.indexOf("image/") === 0);
+  }
+
+  function fileFromDrop(ev) {
+    var dt = ev.dataTransfer;
+    if (!dt) return null;
+    if (dt.files && dt.files.length) return dt.files[0];
+    return null;
+  }
+
+  /* The drop zone is only on the upload step. A drag over the
+     results screen is ignored so that screen stays upload-free. */
+  if (dropEl) {
+    dropEl.addEventListener("click", function (ev) {
+      if (ev.target.closest("label, input, button, a")) return;
+      fileInput.click();
+    });
+    dropEl.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropEl.addEventListener("dragenter", function (ev) {
+      ev.preventDefault();
+      dropEl.classList.add("is-drag");
+    });
+    dropEl.addEventListener("dragover", function (ev) {
+      ev.preventDefault();
+      ev.dataTransfer.dropEffect = "copy";
+      dropEl.classList.add("is-drag");
+    });
+    dropEl.addEventListener("dragleave", function (ev) {
+      if (!dropEl.contains(ev.relatedTarget)) dropEl.classList.remove("is-drag");
+    });
+    dropEl.addEventListener("drop", function (ev) {
+      ev.preventDefault();
+      dropEl.classList.remove("is-drag");
+      var file = fileFromDrop(ev);
+      if (!isImageFile(file)) {
+        say("That file could not be read as a picture, or it has no visible pixels. Try a JPEG, PNG or WebP.");
+        return;
+      }
+      onFile(file);
+    });
+  }
+
+  /* Stop a dropped file from navigating the tab away, even if it
+     is not dropped on the zone. */
+  overlay.addEventListener("dragover", function (ev) { ev.preventDefault(); });
+  overlay.addEventListener("drop", function (ev) { ev.preventDefault(); });
 })();

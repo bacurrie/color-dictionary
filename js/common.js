@@ -377,13 +377,16 @@
     var padLeft = header ? parseFloat(getComputedStyle(header).paddingLeft) : 0;
     var padRight = header ? parseFloat(getComputedStyle(header).paddingRight) : 0;
     var root = document.documentElement;
-    /* Whole pixels so the 1px popup frame sits on a crisp device row/column. */
+    /* Vertical edges snap to whole pixels to meet the header and footer.
+       Horizontal insets floor, rather than round, so a fractional
+       --page-left (0.85rem is 13.6px) cannot leave a sliver of the
+       swatch grid visible on the left of the panel. */
     root.style.setProperty("--header-bottom", px(headerBottom));
     root.style.setProperty("--footer-top", px(footerTop));
     root.style.setProperty("--popup-bottom", px(window.innerHeight - footerTop));
     root.style.setProperty("--popup-span", px(Math.max(0, footerTop - headerBottom)));
-    root.style.setProperty("--popup-left", px(padLeft));
-    root.style.setProperty("--popup-right", px(padRight));
+    root.style.setProperty("--popup-left", Math.floor(padLeft) + "px");
+    root.style.setProperty("--popup-right", Math.floor(padRight) + "px");
   }
 
   function bindChromeOffsets() {

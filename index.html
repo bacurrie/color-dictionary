@@ -91,43 +91,56 @@
     <div class="match-backdrop js-match-close" aria-hidden="true"></div>
     <div class="match-panel" role="dialog" aria-modal="true" aria-labelledby="match-title" tabindex="-1">
       <div class="match-body">
+        <h2 id="match-title">Match a photo</h2>
 
-        <!-- ===== MATCH TEXT: edit freely below ===== -->
-        <div class="match-intro">
-          <h2 id="match-title">Match a photo</h2>
-          <p>
-            Pick a photo and the dictionary suggests the combinations closest to its
-            four most dominant colours. The photo is read on this device only; it is
-            never uploaded.
-          </p>
-        </div>
-        <!-- ===== end MATCH TEXT ===== -->
+        <div id="match-upload" class="match-upload">
+          <!-- ===== MATCH TEXT: edit freely below ===== -->
+          <div class="match-intro">
+            <p>
+              Pick a photo and the dictionary suggests the combinations closest to its
+              four most dominant colours. The photo is read on this device only; it is
+              never uploaded.
+            </p>
+          </div>
+          <!-- ===== end MATCH TEXT ===== -->
 
-        <div class="match-pickers">
-          <span class="match-file">
-            <input type="file" id="match-file" class="visually-hidden" accept="image/*">
-            <label for="match-file" class="btn">Choose photo</label>
-          </span>
-          <span class="match-file">
-            <input type="file" id="match-camera" class="visually-hidden" accept="image/*" capture="environment">
-            <label for="match-camera" class="btn">Take photo</label>
-          </span>
+          <div id="match-drop" class="match-drop" tabindex="0">
+            <p class="match-drop-hint">Drop a photo here, or choose one</p>
+            <div class="match-pickers">
+              <span class="match-file">
+                <input type="file" id="match-file" class="visually-hidden" accept="image/*">
+                <label for="match-file" class="btn">Choose photo</label>
+              </span>
+              <span class="match-file">
+                <input type="file" id="match-camera" class="visually-hidden" accept="image/*" capture="environment">
+                <label for="match-camera" class="btn">Take photo</label>
+              </span>
+            </div>
+          </div>
+          <p id="match-status" class="match-status" role="status" aria-live="polite"></p>
         </div>
-        <p id="match-status" class="match-status" role="status" aria-live="polite"></p>
 
         <div id="match-results" class="match-results" hidden>
-          <div class="match-area-palette">
-            <h3>Colours in the photo</h3>
-            <ol id="match-palette" class="match-palette"></ol>
-          </div>
-          <div class="match-area-list">
-            <h3 id="match-pick-title">Closest combinations</h3>
-            <div id="match-groups" aria-labelledby="match-pick-title"></div>
-          </div>
           <div class="match-area-card">
-            <h3>Card</h3>
-            <canvas id="match-card" class="match-card" role="img" aria-label="Card preview" hidden></canvas>
+            <h3>Card preview</h3>
+            <div class="match-card-frame">
+              <canvas id="match-card" class="match-card" role="img" aria-label="Card preview" hidden></canvas>
+            </div>
             <button type="button" id="match-save" class="match-save" disabled>Save card</button>
+            <p id="match-results-status" class="match-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="match-area-info">
+            <div class="match-results-bar">
+              <button type="button" id="match-new" class="btn">New photo</button>
+            </div>
+            <div class="match-area-palette">
+              <h3>Colours in the photo</h3>
+              <ol id="match-palette" class="match-palette"></ol>
+            </div>
+            <div class="match-area-list">
+              <h3 id="match-pick-title">Closest combinations</h3>
+              <div id="match-groups" aria-labelledby="match-pick-title"></div>
+            </div>
           </div>
         </div>
       </div>
