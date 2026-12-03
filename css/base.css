@@ -49,7 +49,7 @@
      and last elements. Each edge has its own value.
 
      --space is the one gap between elements: nav rule to the
-     grid, grid to the hover-name band, that band to the footer
+     hover-name band, that band to the grid, grid to the footer
      rule, and the matching gaps inside popups.
      ------------------------------------------------------------------ */
 
@@ -102,12 +102,14 @@
   --combo-box-gap: var(--space);
 
   /* Compact combination strips inside the colour-selection popup.
-     --combo-strip-width and --combo-strip-gap apply on mobile;
-     on tablet and desktop the list is --combo-list-columns wide
-     with --combo-list-gap between the strips. */
+     --combo-strip-min is the shortest a stretching combination
+     strip may be; longer lists scroll inside their pane.
+     --combo-list-columns (and ONE_COLUMN_MAX in js/swatches.js)
+     control the desktop/mobile list columns. */
   --combo-strip-height: 2.15rem;
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
+  --combo-strip-min: var(--combo-strip-height);
   --combo-list-columns: 2;
   --combo-list-gap: var(--space);
 
