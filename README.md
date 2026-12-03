@@ -57,10 +57,11 @@ The **Photo** link in the footer (next to About) opens a popup in the same frame
 
 The dictionary’s own Lab values are D50 print data, so the matcher recomputes Lab (D65) from the sRGB hex of both the photo and the dictionary, using one formula.
 
-Pick a row to choose that combination for the card; **Open** shows the usual combination popup. Reopen the Photo popup and your last results are still there until you choose another photo.
+Each result is a combination strip, laid out like the strips in the colour popup, and opens that combination. Reopen the Photo popup and your last results are still there until you choose another photo.
 
-**Save card.** A 1080 × 1350 PNG with the photo, the chosen combination’s swatches with names and hex values, and the combination number, in Courier on the slate theme. On phones with the Web Share API it opens the share sheet (choose “Save Image” to put it in Photos); everywhere else it downloads `color-card-combination-N.png`. The card carries a small credit line, “Data: colorcombinations.org, CC BY 4.0. Sanzo Wada, 1933.”, because it prints names and hex values from that CC BY 4.0 data. It does not use or print the mattdesl data, and it does not mention Seigensha.
+**Save card.** A 1080 × 1350 PNG: the photo, centre-cropped to a 1080 × 1080 square, with a flush row of the extracted colours directly underneath (270 px tall, a quarter of the square). There is no padding, border, or title. Each bar is labelled with its hex value, in small Courier, in white or black depending on the colour. On phones with the Web Share API it opens the share sheet (choose “Save Image” to put it in Photos); everywhere else it downloads `color-card.png`. The hex values are measured from the photo, not taken from the dictionary, so the card carries no credit line.
 
+**Knobs.** At the top of `js/matcher.js` (`SETTINGS`):
 **Knobs.** At the top of `js/matcher.js` (`SETTINGS`):
 
 | Setting | Default | Effect |
@@ -75,7 +76,7 @@ Pick a row to choose that combination for the card; **Open** shows the usual com
 | `dropPenalty` | `20` | Cost, in ΔE, of leaving out a photo colour (scaled by its share). Higher favours combinations that use more of the photo. |
 | `zeroFitDeltaE` | `50` | The colour difference shown as 0% fit. |
 
-At the top of `js/match-ui.js`: `CARD` (card size, margin, gap, photo height, font and credit line) and `PHOTO_MAX` (the size of the copy of the photo kept for the card). The card takes its colours from `--paper`, `--ink` and `--ink-soft` in `css/base.css`. The popup uses `--space`, `--close-bar-height` and the popup inset like the other popups; its own styles are in `css/matcher.css`.
+At the top of `js/match-ui.js`: `CARD.size` (the square photo's side, and the card's width; default 1080) and `CARD.rowRatio` (the colour row's height as a fraction of that side; default 0.25, so 270 px). The card is then `size` × `size × (1 + rowRatio)` (1080 × 1350). `PHOTO_MAX` is the size of the copy of the photo kept for the card. The popup uses `--space`, `--close-bar-height`, `--combo-list-gap` and `--combo-strip-height` like the other popups; its own styles are in `css/matcher.css`.
 
 ## Typeface
 

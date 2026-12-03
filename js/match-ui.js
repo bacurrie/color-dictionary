@@ -8,20 +8,15 @@
   var D = window.Dict;
   var M = window.Matcher;
 
-  /* Knobs for the saved card (a PNG, in pixels). Colours come from the
-     site's CSS variables (--paper, --ink, --ink-soft), so the card
-     follows the theme. */
+  /* Knobs for the saved card (a PNG, in pixels). The card is a 1×2
+     stack with no padding, gaps, borders or text: a square photo on
+     top, and a flush row of the extracted colours below.
+       size      — width of the card, and the photo's side, in px
+       rowRatio  — height of the colour row, as a fraction of `size`
+     The card is then `size` wide and `size * (1 + rowRatio)` tall. */
   var CARD = {
-    width: 1080,
-    height: 1350,
-    margin: 64,        /* edge of the card to its content */
-    gap: 24,           /* between photo, swatches and text */
-    photoHeight: 560,
-    font: 'Courier, "Courier New", monospace',
-    /* Printed at the foot of the card. The colour names and hex values
-       come from colorcombinations.org (CC BY 4.0), which asks for credit.
-       Set to "" only if you stop printing names. */
-    credit: "Data: colorcombinations.org, CC BY 4.0. Sanzo Wada, 1933."
+    size: 1080,
+    rowRatio: 0.25
   };
 
   /* Longest side of the copy of the photo kept for the card. */
@@ -42,7 +37,6 @@
     photo: null,      /* canvas holding the photo, for the card */
     palette: [],
     results: null,
-    selectedId: null,
     cardBlob: null,
     opener: null
   };
@@ -78,8 +72,9 @@
       ev.stopPropagation();
       close();
     } else if (ev.key === "Tab") {
-      /* keep Tab inside the dialog */
-      var list = Array.prototype.filter.call(focusables(), function (el) { return el.offsetParent !== null || el.classList.contains("visually-hidden"); });
+      var list = Array.prototype.filter.call(focusables(), function (el) {
+        return el.offsetParent !== null || el.classList.contains("visually-hidden");
+      });
       if (!list.length) return;
       var first = list[0], last = list[list.length - 1];
       if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
@@ -129,10 +124,9 @@
       state.palette = M.extractPalette(data);
       if (!state.palette.length) throw new Error("empty");
       state.results = M.matchPalette(state.palette);
-      state.selectedId = firstResult(state.results);
       renderResults();
-      say("Found " + state.palette.length + " dominant colours and " + countResults(state.results) +
-        " matching combinations. Choose one to build a card.");
+      say("Found " + state.palette.length + " dominant colours and " +
+        countResults(state.results) + " matching combinations.");
     }).catch(function () {
       resultsEl.hidden = true;
       say("That file could not be read as a picture, or it has no visible pixels. Try a JPEG, PNG or WebP.");
@@ -141,14 +135,6 @@
 
   function countResults(r) {
     return r[2].length + r[3].length + r[4].length;
-  }
-
-  function firstResult(r) {
-    var sizes = [4, 3, 2];
-    for (var i = 0; i < sizes.length; i++) {
-      if (r[sizes[i]].length) return r[sizes[i]][0].combo.id;
-    }
-    return null;
   }
 
   /* ---------- showing results ---------- */
@@ -163,21 +149,23 @@
     }).join("");
   }
 
-  function rowHtml(r) {
+  /* Same compact strip as the colour popup (mini-plate / mini-bars),
+     with a small fit caption and an aria-label that names the plate. */
+  function resultPlate(r) {
     var combo = r.combo;
     var bars = D.comboColors(combo).map(function (c) {
       return '<span style="background:' + c.hex + '"></span>';
     }).join("");
     var phrase = D.escapeHtml(D.comboPhrase(combo));
-    return '<li class="match-item">' +
-      '<label class="match-row">' +
-      '<input type="radio" name="match-pick" class="visually-hidden" value="' + combo.id + '"' +
-      (combo.id === state.selectedId ? " checked" : "") + ">" +
-      '<span class="match-bars">' + bars + "</span>" +
-      '<span class="match-text"><span class="match-num">Combination ' + combo.id + " · fit " + r.fit + "%</span>" +
-      '<span class="match-names">' + phrase + "</span></span></label>" +
-      '<button type="button" class="match-view" data-combo-id="' + combo.id + '"' +
-      ' aria-label="Open combination ' + combo.id + ': ' + phrase + '">Open</button></li>';
+    var label = "Combination " + combo.id + ", " + phrase + ", fit " + r.fit + "%";
+    return (
+      '<button type="button" class="mini-plate is-compact js-match-combo" data-combo-id="' + combo.id + '"' +
+      ' title="' + label + '"' +
+      ' aria-label="' + label + '">' +
+      '<span class="mini-bars">' + bars + "</span>" +
+      '<span class="match-fit">Combination ' + combo.id + " · fit " + r.fit + "%</span>" +
+      "</button>"
+    );
   }
 
   function renderResults() {
@@ -188,7 +176,7 @@
       html += '<section class="match-group" aria-labelledby="match-h' + n + '">' +
         '<h3 id="match-h' + n + '">' + n + " colours</h3>";
       html += list.length
-        ? '<ul class="match-list">' + list.map(rowHtml).join("") + "</ul>"
+        ? '<div class="mini-grid" data-cols="1">' + list.map(resultPlate).join("") + "</div>"
         : '<p class="match-none">' + (state.palette.length < n
           ? "This photo has fewer than " + n + " distinct colours."
           : "No close " + n + "-colour match for this photo.") + "</p>";
@@ -199,17 +187,13 @@
     drawCard();
   }
 
-  groupsEl.addEventListener("change", function (ev) {
-    if (ev.target.name !== "match-pick") return;
-    state.selectedId = Number(ev.target.value);
-    drawCard();
-  });
-
-  /* "Open" shows the usual combination popup. The panel closes first and
-     can be reopened from the footer; the last results are kept. */
+  /* A result strip opens the usual combination popup. The panel closes
+     first and can be reopened from the footer; the last results are kept. */
   groupsEl.addEventListener("click", function (ev) {
-    var btn = ev.target.closest(".match-view");
+    var btn = ev.target.closest(".js-match-combo");
     if (!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
     var id = Number(btn.getAttribute("data-combo-id"));
     var link = document.querySelector(".js-match");
     close();
@@ -219,100 +203,55 @@
 
   /* ---------- the card ---------- */
 
-  function cssVar(name, fallback) {
-    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-  }
-
-  /* Wrap text to a pixel width; returns an array of lines. */
-  function wrap(ctx, text, width) {
-    var words = text.split(" ");
-    var lines = [];
-    var line = "";
-    words.forEach(function (w) {
-      var test = line ? line + " " + w : w;
-      if (line && ctx.measureText(test).width > width) { lines.push(line); line = w; }
-      else line = test;
-    });
-    if (line) lines.push(line);
-    return lines;
-  }
-
-  /* Draw `img` into the box, filling it and cropping the overflow. */
-  function drawCover(ctx, img, x, y, w, h) {
-    var s = Math.max(w / img.width, h / img.height);
-    var sw = w / s, sh = h / s;
-    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+  /* Draw `img` into a square, filling it and cropping the overflow
+     from the centre (cover, 1:1). */
+  function drawCoverSquare(ctx, img, size) {
+    var side = Math.min(img.width, img.height);
+    var sx = (img.width - side) / 2;
+    var sy = (img.height - side) / 2;
+    ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
   }
 
   function drawCard() {
-    var combo = D.comboById(state.selectedId);
-    if (!combo || !state.photo) { cardEl.hidden = true; saveBtn.disabled = true; return; }
-    var W = CARD.width, H = CARD.height, Mg = CARD.margin, G = CARD.gap;
-    var paper = cssVar("--paper", "#3f4a55");
-    var ink = cssVar("--ink", "#f4f6f7");
-    var soft = cssVar("--ink-soft", "#c5c9ce");
+    if (!state.photo || !state.palette.length) {
+      cardEl.hidden = true;
+      saveBtn.disabled = true;
+      return;
+    }
+    var side = CARD.size;
+    var rowH = Math.round(side * CARD.rowRatio);
+    var W = side;
+    var H = side + rowH;
     cardEl.width = W;
     cardEl.height = H;
     var ctx = cardEl.getContext("2d");
-    ctx.fillStyle = paper;
-    ctx.fillRect(0, 0, W, H);
-    ctx.textBaseline = "top";
-    var inner = W - Mg * 2;
-    var y = Mg;
-
-    /* title */
-    ctx.fillStyle = ink;
-    ctx.font = "italic 26px " + CARD.font;
-    ctx.fillText("A Dictionary of Color Combinations", Mg, y);
-    y += 26 + G;
-
-    /* photo */
-    drawCover(ctx, state.photo, Mg, y, inner, CARD.photoHeight);
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(Mg + 0.5, y + 0.5, inner - 1, CARD.photoHeight - 1);
-    y += CARD.photoHeight + G;
-
-    /* swatches, side by side, each with its name and hex */
-    var footerH = 28 + 8 + 18;
-    var swH = H - Mg - footerH - G - y;
-    var colors = D.comboColors(combo);
+    drawCoverSquare(ctx, state.photo, side);
+    var colors = state.palette;
     var n = colors.length;
-    var swW = (inner - G * (n - 1)) / n;
+    var y = side;
     colors.forEach(function (c, i) {
-      var x = Mg + i * (swW + G);
+      var x = Math.round(i * W / n);
+      var next = Math.round((i + 1) * W / n);
       ctx.fillStyle = c.hex;
-      ctx.fillRect(x, y, swW, swH);
-      var tone = D.contrastInk(c.hex);
-      ctx.fillStyle = tone;
-      ctx.font = "italic 24px " + CARD.font;
-      var lines = wrap(ctx, c.name, swW - 32);
-      var ty = y + swH - 16 - 20 - lines.length * 30;
-      lines.forEach(function (ln, k) { ctx.fillText(ln, x + 16, ty + k * 30); });
-      ctx.font = "18px " + CARD.font;
-      ctx.fillText(D.formatHex(c.hex), x + 16, y + swH - 16 - 18);
+      ctx.fillRect(x, y, next - x, rowH);
+      var hex = D.formatHex(c.hex);
+      ctx.fillStyle = D.contrastInk(c.hex);
+      ctx.font = "22px Courier, \"Courier New\", monospace";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(hex, x + 16, y + rowH - 16);
     });
-    y += swH + G;
 
-    /* footer: combination number, credit */
-    ctx.fillStyle = ink;
-    ctx.font = "28px " + CARD.font;
-    ctx.fillText("COMBINATION " + combo.id, Mg, y);
-    if (CARD.credit) {
-      ctx.fillStyle = soft;
-      ctx.font = "18px " + CARD.font;
-      ctx.fillText(CARD.credit, Mg, y + 28 + 8);
-    }
-
-    cardEl.setAttribute("aria-label", "Preview of the card: your photo above combination " + combo.id +
-      ", " + D.comboPhrase(combo));
+    var hexes = colors.map(function (c) { return D.formatHex(c.hex); }).join(", ");
+    cardEl.setAttribute("aria-label",
+      "Preview of the card: your photo, cropped to a square, above its " +
+      colors.length + " dominant colours: " + hexes);
     cardEl.hidden = false;
     saveBtn.disabled = false;
-    /* Make the file now, so Save can hand it to the share sheet at once. */
     state.cardBlob = null;
-    var drawnFor = combo.id;
+    var drawnFor = hexes;
     cardEl.toBlob(function (blob) {
-      if (state.selectedId === drawnFor) state.cardBlob = blob;
+      var now = state.palette.map(function (c) { return D.formatHex(c.hex); }).join(", ");
+      if (now === drawnFor) state.cardBlob = blob;
     }, "image/png");
   }
 
@@ -330,14 +269,13 @@
   }
 
   function save() {
-    var id = state.selectedId;
-    if (!id || !state.cardBlob) return;
-    var name = "color-card-combination-" + id + ".png";
+    if (!state.cardBlob) return;
+    var name = "color-card.png";
     var file = new File([state.cardBlob], name, { type: "image/png" });
     /* Phones: the share sheet offers "Save Image" (Photos).
        Elsewhere, or if sharing is unavailable, download the PNG. */
     if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-      navigator.share({ files: [file], title: "Combination " + id }).then(function () {
+      navigator.share({ files: [file], title: "Color card" }).then(function () {
         say("Card shared.");
       }).catch(function (err) {
         if (err && err.name === "AbortError") return;

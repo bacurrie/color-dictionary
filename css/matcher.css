@@ -158,85 +158,46 @@
   line-height: 1.35;
 }
 
-/* Result groups */
+/* Result groups: same compact strips as the colour popup
+   (mini-plate / mini-bars), with --combo-list-gap between
+   combinations and no gap between the colours in a strip. */
 .match-group + .match-group {
   margin-top: var(--space);
 }
 
-.match-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space);
+.match-area-list .mini-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--combo-list-gap);
 }
 
-.match-item {
+.match-area-list .mini-plate {
+  width: 100%;
   display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
   align-items: stretch;
-  gap: var(--space);
 }
 
-.match-row {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space);
-  padding: 0.5rem;
-  border: 1px solid var(--rule);
-  cursor: pointer;
+.match-area-list .mini-bars {
+  width: 100%;
+  height: var(--combo-strip-height);
+  min-height: var(--combo-strip-min);
+  gap: 0;
 }
 
-.match-row:hover {
-  border-color: var(--rule-strong);
-}
-
-.match-row:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--paper-deep);
-}
-
-.match-row:has(input:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.match-bars {
-  flex: 0 0 5.25rem;
-  display: flex;
-  height: 2.15rem;
-}
-
-.match-bars span {
-  flex: 1;
-  display: block;
-}
-
-/* Marks the chosen row in browsers without :has(). */
-.match-row input:checked ~ .match-bars {
+.match-area-list .mini-plate:hover .mini-bars,
+.match-area-list .mini-plate:focus-visible .mini-bars {
   outline: 1px solid var(--ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.match-text {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.match-num {
+.match-fit {
   color: var(--ink-soft);
   font-family: var(--sans);
   font-size: 0.68rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.match-names {
-  font-size: 0.85rem;
-  line-height: 1.3;
 }
 
 .match-none {
@@ -316,12 +277,8 @@
 @media (hover: none), (pointer: coarse) {
   .match-file label,
   .match-save,
-  .match-view {
+  .js-match-combo {
     min-height: 2.75rem;
   }
 }
 
-.match-view {
-  flex: 0 0 auto;
-  padding: 0 0.9rem;
-}
