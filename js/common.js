@@ -266,7 +266,7 @@
       '" data-combo-id="' + combo.id + '"' +
       ' title="' + phrase + '"' +
       ' aria-label="Combination ' + combo.id + ", " + phrase + '">' +
-      '<span class="mini-bars">' + bars + "</span>" +
+      '<span class="mini-bars" data-count="' + colors.length + '">' + bars + "</span>" +
       label + "</button>"
     );
   }

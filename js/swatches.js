@@ -336,9 +336,7 @@
     overlayEl.classList.add("is-color");
     var ink = D.contrastInk(color.hex);
     var combos = combosForColor(color);
-    var heading = combos.length + " combination" + (combos.length === 1 ? "" : "s");
-    if (filterSize) heading += " of " + filterSize;
-    heading += " with " + D.escapeHtml(color.name);
+    var heading = "found in " + combos.length + " combination" + (combos.length === 1 ? "" : "s");
     overlayBody.innerHTML =
       '<div class="color-select">' +
       '<div class="color-stage" style="background:' + color.hex + ";color:" + ink + '">' +

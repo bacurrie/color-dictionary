@@ -211,9 +211,10 @@
   min-width: 0;
 }
 
-/* Result groups: same compact strips as the colour popup
-   (mini-plate / mini-bars), with --combo-list-gap between
-   combinations and no gap between the colours in a strip. */
+/* Result groups: compact horizontal strips (kept horizontal so
+   many matches stay easy to scan; the colour popup now stacks
+   each combination vertically). --combo-list-gap between
+   combinations, no gap between the colours in a strip. */
 .match-group + .match-group {
   margin-top: var(--space);
 }

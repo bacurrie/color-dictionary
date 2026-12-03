@@ -101,11 +101,19 @@
   /* Gap between the colour field and the combos area in the colour popup. */
   --combo-box-gap: var(--space);
 
+  /* Inset of the colour field and the combination list from the
+     popup frame (and, on mobile, the gap between those two panes). */
+  --combo-pane-inset: var(--space);
+
   /* Compact combination strips inside the colour-selection popup.
-     --combo-strip-min is the shortest a stretching combination
-     strip may be; longer lists scroll inside their pane.
+     In that popup the colours in a strip stack vertically.
+     --combo-strip-min is the shortest one colour bar in a vertical
+     strip may be; the strip's minimum height is that times the
+     number of colours. Longer lists scroll inside their pane.
      --combo-list-columns (and ONE_COLUMN_MAX in js/swatches.js)
-     control the desktop/mobile list columns. */
+     control the list columns. --combo-strip-height and
+     --combo-strip-width still size the horizontal strips in the
+     photo matcher. */
   --combo-strip-height: 2.15rem;
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
