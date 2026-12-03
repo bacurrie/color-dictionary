@@ -133,12 +133,14 @@
 
 /* Compact combination strips in the colour popup, on the page background. */
 .combo-strip {
-  flex: 0 0 auto;
-  max-height: 32%;
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: var(--paper);
   color: var(--ink);
-  padding: 0.55rem 0.85rem 0.7rem;
+  padding: var(--space);
 }
 
 .combo-strip h2 {
@@ -183,10 +185,22 @@
 }
 
 .overlay.is-color .mini-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--combo-strip-gap);
+  display: grid;
+  grid-template-columns: repeat(var(--combo-list-columns), minmax(0, 1fr));
+  gap: var(--combo-list-gap);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  align-content: start;
   padding: 0;
+}
+
+.overlay.is-color .mini-plate {
+  width: 100%;
+}
+
+.overlay.is-color .mini-bars {
+  width: 100%;
 }
 
 .overlay.is-color .mini-plate:hover .mini-bars,
@@ -231,5 +245,25 @@
     min-height: 0;
     height: auto;
     padding-bottom: 1.2rem;
+  }
+
+  /* Keep the mobile colour-popup list as a wrapping row of
+     fixed-width strips, not the desktop two-column grid. */
+  .overlay.is-color .mini-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--combo-strip-gap);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    align-content: start;
+  }
+
+  .overlay.is-color .mini-plate {
+    width: auto;
+  }
+
+  .overlay.is-color .mini-bars {
+    width: var(--combo-strip-width);
   }
 }

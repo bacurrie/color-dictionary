@@ -109,8 +109,9 @@
   min-height: 0;
 }
 
-/* Colour-selection popup: the selected colour fills the top; the
-   combos box below uses the page background (--paper). */
+/* Colour-selection popup. On tablet and desktop this is a 1×2
+   grid: the swatch on the left, the combinations on the right.
+   The combos box uses the page background (--paper). */
 .overlay.is-color .overlay-panel,
 .overlay.is-combo .overlay-panel {
   overflow: hidden;
@@ -126,15 +127,16 @@
 .color-select {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
   gap: var(--combo-box-gap);
   min-height: 0;
 }
 
 .color-stage {
   position: relative;
-  flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -230,9 +232,20 @@
   }
 
   .overlay.is-color .mini-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--combo-strip-gap);
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
     align-content: start;
+  }
+
+  .overlay.is-color .mini-plate {
+    width: auto;
+  }
+
+  .overlay.is-color .mini-bars {
+    width: var(--combo-strip-width);
   }
 }

@@ -101,10 +101,15 @@
   /* Gap between the colour field and the combos area in the colour popup. */
   --combo-box-gap: var(--space);
 
-  /* Compact combination strips inside the colour-selection popup. */
+  /* Compact combination strips inside the colour-selection popup.
+     --combo-strip-width and --combo-strip-gap apply on mobile;
+     on tablet and desktop the list is --combo-list-columns wide
+     with --combo-list-gap between the strips. */
   --combo-strip-height: 2.15rem;
   --combo-strip-width: 5.25rem;
   --combo-strip-gap: 0.35rem;
+  --combo-list-columns: 2;
+  --combo-list-gap: var(--space);
 
   /* Offset of the About Close button from the bottom-right of
      its panel. Colour and combination popups use the full-width

@@ -82,17 +82,19 @@ On viewports narrower than `--mobile-max` (599px), the stylesheet itself reduces
 | `--hover-leader-gap` | `css/base.css` 93 | `4px` | Clearance along the leader line, just before the name, so the line does not run through the letters. | `2px`–`10px`. |
 | `--swatch-grid-gap` | `css/base.css` 96 | `2px` | Gap between chips on the colour grid (CSS and the layout script). | `0`–`8px`. Larger gaps make chips smaller; the desktop grid still tries to fit all 159 without scrolling. |
 | `--swatch-min-chip` | `css/base.css` 99 | `36px` | Target chip width the script uses to pick a column count on mobile. | `24px`–`48px`. Only affects narrow screens. |
-| `--combo-box-gap` | `css/base.css` 102 | `var(--space)` | Space between the colour field and the combos area in the colour popup on tablet and desktop. Follows `--space`. Dropped on mobile, where the two blocks sit flush. The combos box uses the page background (`--paper`). | Prefer leaving it as `var(--space)`. |
-| `--combo-strip-height` | `css/base.css` 105 | `2.15rem` | Height of each compact combination strip in the colour popup. | `1.5rem`–`3rem`. One colour (Black) has 23 combinations, so tall strips wrap sooner. |
-| `--combo-strip-width` | `css/base.css` 106 | `5.25rem` | Width of each compact combination strip. | `3.5rem`–`8rem`. Same wrapping caution as height. |
-| `--combo-strip-gap` | `css/base.css` 107 | `0.35rem` | Gap between those strips. | `0.15rem`–`0.75rem`. |
-| `--close-inset` | `css/base.css` 112 | `var(--space)` | Offset of the About Close button from the bottom-right of its panel. Follows `--space`. | Prefer leaving it as `var(--space)`. |
-| `--close-bar-height` | `css/base.css` 116 | `2.75rem` | Height of the full-width Close bar on colour and combination popups. Sized as a slim bottom margin, not as an equal row. | `2.25rem`–`3.5rem`. Stay at or above ~44px for a comfortable tap target. |
-| `--popup-span` | `css/base.css` 121 | measured (JS, whole pixels) | Height between the nav and footer rules, which every colour and combination popup fills. First-paint fallback is `100vh` minus the popup top and bottom insets. | Leave this to the script. |
-| `--mobile-max` | `css/base.css` 125 | `599px` | Below this width the colour grid may scroll, and page margins shrink. Also read by `js/swatches.js`. | Update the `@media (max-width: 599px)` queries to the same number. |
-| `--popup-full-max` | `css/base.css` 126 | `640px` | Below this width the popup shadow is dropped; panels still start below the nav and stop at the footer. | Update the `@media (max-width: 640px)` queries to the same number. |
+| `--combo-box-gap` | `css/base.css` 102 | `var(--space)` | Space between the colour field and the combos list in the colour popup on tablet and desktop (a vertical gap on mobile is dropped, and the two blocks sit flush). Follows `--space`. The combos box uses the page background (`--paper`). | Prefer leaving it as `var(--space)`. |
+| `--combo-strip-height` | `css/base.css` 108 | `2.15rem` | Height of each compact combination strip in the colour popup. | `1.5rem`–`3rem`. |
+| `--combo-strip-width` | `css/base.css` 109 | `5.25rem` | Width of each compact combination strip on mobile. | `3.5rem`–`8rem`. One colour (Black) has 23 combinations, so wide strips wrap sooner. |
+| `--combo-strip-gap` | `css/base.css` 110 | `0.35rem` | Gap between those strips on mobile. | `0.15rem`–`0.75rem`. |
+| `--combo-list-columns` | `css/base.css` 111 | `2` | Number of columns in the colour popup's combination list on tablet and desktop. | `2` or `3`. |
+| `--combo-list-gap` | `css/base.css` 112 | `var(--space)` | Gap between those desktop/tablet list columns and rows. Follows `--space`. | Prefer leaving it as `var(--space)`, or `0.5rem`–`1.5rem`. |
+| `--close-inset` | `css/base.css` 117 | `var(--space)` | Offset of the About Close button from the bottom-right of its panel. Follows `--space`. | Prefer leaving it as `var(--space)`. |
+| `--close-bar-height` | `css/base.css` 121 | `2.75rem` | Height of the full-width Close bar on colour and combination popups. Sized as a slim bottom margin, not as an equal row. | `2.25rem`–`3.5rem`. Stay at or above ~44px for a comfortable tap target. |
+| `--popup-span` | `css/base.css` 126 | measured (JS, whole pixels) | Height between the nav and footer rules, which every colour and combination popup fills. First-paint fallback is `100vh` minus the popup top and bottom insets. | Leave this to the script. |
+| `--mobile-max` | `css/base.css` 130 | `599px` | Below this width the colour grid may scroll, and page margins shrink. Also read by `js/swatches.js`. | Update the `@media (max-width: 599px)` queries to the same number. |
+| `--popup-full-max` | `css/base.css` 131 | `640px` | Below this width the popup shadow is dropped; panels still start below the nav and stop at the footer. | Update the `@media (max-width: 640px)` queries to the same number. |
 
-On viewports narrower than 599px, `--page-top`, `--page-bottom`, `--page-left`, `--page-right`, and `--space` shrink to `0.85rem`, `0.85rem`, `1.1rem`, `1.1rem`, and `0.75rem` (`css/base.css` 132–136). Below 720px, combination plates stack as a vertical list of equal-height bars that share the full popup, and the colour popup is a 1×3 of swatch, combination list, and Close bar. Every colour and combination popup is the same outer size.
+On viewports narrower than 599px, `--page-top`, `--page-bottom`, `--page-left`, `--page-right`, and `--space` shrink to `0.85rem`, `0.85rem`, `1.1rem`, `1.1rem`, and `0.75rem` (`css/base.css` 137–141). Below 720px, combination plates stack as a vertical list of equal-height bars that share the full popup, and the colour popup is a 1×3 of swatch, combination list, and Close bar. Above 720px, the colour popup is a 1×2: the swatch on the left and a two-column combination list on the right. Every colour and combination popup is the same outer size.
 
 ## File layout
 
