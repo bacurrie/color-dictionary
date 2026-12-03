@@ -1,13 +1,13 @@
-/* Site header: title, with a bottom rule. The title links home. */
+/* Site header: the title is centred in the bar, with a bottom rule.
+   The title links home. The hover-name band lives in main, just below. */
 
 .site-header {
   position: relative;
   z-index: 60;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  gap: 0.75rem;
   padding: var(--page-top) var(--page-right) var(--rule-gap) var(--page-left);
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
@@ -16,10 +16,11 @@
 
 .wordmark {
   text-decoration: none;
+  text-align: center;
   font-style: italic;
   font-size: clamp(0.95rem, 2.4vw, 1.2rem);
   line-height: 1.2;
-  max-width: none;
+  max-width: 100%;
   white-space: nowrap;
 }
 
@@ -29,15 +30,8 @@
 
 /* Keep in sync with --mobile-max */
 @media (max-width: 599px) {
-  .site-header {
-    flex-wrap: wrap;
-    gap: 0.3rem 0.85rem;
-  }
-
   .wordmark {
     white-space: normal;
-    max-width: none;
-    flex: 1 1 10rem;
     font-size: 0.95rem;
   }
 }

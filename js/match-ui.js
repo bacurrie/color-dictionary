@@ -39,11 +39,23 @@
   var state = {
     photo: null,      /* canvas holding the photo, for the card */
     palette: [],
-    names: [],        /* optional custom names, one per palette colour */
+    defaults: [],     /* nearest dictionary name for each extracted colour */
+    custom: [],       /* optional overrides; empty string means use default */
     results: null,
     cardBlob: null,
     opener: null
   };
+
+  function displayName(i) {
+    return state.custom[i] || state.defaults[i] || "";
+  }
+
+  function defaultNamesFor(palette) {
+    return palette.map(function (c) {
+      var near = c && c.lab ? M.nearestColor(c.lab) : null;
+      return (near && near.name) || "";
+    });
+  }
 
   /* ---------- open and close ---------- */
 
@@ -128,7 +140,8 @@
       var data = small.getContext("2d").getImageData(0, 0, small.width, small.height).data;
       state.palette = M.extractPalette(data);
       if (!state.palette.length) throw new Error("empty");
-      state.names = state.palette.map(function () { return ""; });
+      state.defaults = defaultNamesFor(state.palette);
+      state.custom = state.palette.map(function () { return ""; });
       state.results = M.matchPalette(state.palette);
       renderResults();
       say("Found " + state.palette.length + " dominant colours and " +
@@ -147,20 +160,18 @@
 
   function nameButtonHtml(i) {
     var hex = D.formatHex(state.palette[i].hex);
-    var name = state.names[i] || "";
-    var label = name
-      ? "Edit name " + name + " for colour " + hex
-      : "Name this colour " + hex;
-    var text = name || "click to name";
+    var name = displayName(i);
+    var label = "Rename colour, currently " + name;
     return (
       '<button type="button" class="js-name-btn" data-index="' + i + '"' +
-      ' aria-label="' + D.escapeHtml(label) + '">' + D.escapeHtml(text) + "</button>"
+      ' aria-label="' + D.escapeHtml(label) + '">' + D.escapeHtml(name) + "</button>"
     );
   }
 
   function renderPalette() {
-    if (state.names.length !== state.palette.length) {
-      state.names = state.palette.map(function () { return ""; });
+    if (state.defaults.length !== state.palette.length) {
+      state.defaults = defaultNamesFor(state.palette);
+      state.custom = state.palette.map(function () { return ""; });
     }
     paletteEl.innerHTML = state.palette.map(function (p, i) {
       var pct = Math.round(p.share * 100);
@@ -182,7 +193,8 @@
 
   function commitName(i, raw) {
     var next = String(raw || "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
-    state.names[i] = next;
+    var def = state.defaults[i] || "";
+    state.custom[i] = (!next || next === def) ? "" : next;
     restoreNameButton(i);
     drawCard();
   }
@@ -192,7 +204,7 @@
     if (!chip) return;
     var slot = chip.querySelector(".match-chip-name");
     var hex = D.formatHex(state.palette[i].hex);
-    var current = state.names[i] || "";
+    var current = displayName(i);
     var id = "match-name-" + i;
     slot.innerHTML =
       '<label class="visually-hidden" for="' + id + '">Name for colour ' + hex + "</label>" +
@@ -324,7 +336,7 @@
       ctx.fillRect(x, y, next - x, rowH);
       var ink = D.contrastInk(c.hex);
       var hex = D.formatHex(c.hex);
-      var name = state.names[i] || "";
+      var name = displayName(i);
       ctx.fillStyle = ink;
       ctx.font = cardFont;
       ctx.textBaseline = "bottom";
@@ -336,7 +348,8 @@
 
     var summary = colors.map(function (c, i) {
       var bit = D.formatHex(c.hex);
-      if (state.names[i]) bit = state.names[i] + " " + bit;
+      var name = displayName(i);
+      if (name) bit = name + " " + bit;
       return bit;
     }).join(", ");
     cardEl.setAttribute("aria-label",
@@ -349,7 +362,8 @@
     cardEl.toBlob(function (blob) {
       var now = state.palette.map(function (c, i) {
         var bit = D.formatHex(c.hex);
-        if (state.names[i]) bit = state.names[i] + " " + bit;
+        var name = displayName(i);
+        if (name) bit = name + " " + bit;
         return bit;
       }).join(", ");
       if (now === drawnFor) state.cardBlob = blob;
