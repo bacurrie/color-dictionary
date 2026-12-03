@@ -139,8 +139,25 @@
   line-height: 1.5;
 }
 
-.about-panel p:last-child {
+.about-panel p:last-child,
+.about-panel ul:last-child {
   margin-bottom: 0;
+}
+
+.about-panel ul {
+  margin: 0 0 0.85rem;
+  padding-left: 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.about-panel li + li {
+  margin-top: 0.25rem;
+}
+
+.about-panel a {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
 }
 
 /* Keep in sync with --popup-full-max. Popups still meet the nav and

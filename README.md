@@ -6,7 +6,7 @@ An offline static site for Sanzo Wada’s 1933 dictionary: **159 named colours**
 
 Double-click `index.html`, or open that file from a browser. Everything lives in this folder — there is no build step, and nothing is fetched from the internet.
 
-The homepage is a single grid of all 159 colours, sized to fit the window without scrolling on desktop and tablet. On narrow (mobile) screens the grid column may scroll; the title and the About footer stay in view. Hover a swatch to see its name and hex at the top of the page. Click a colour to copy its hex and open a panel of every plate that uses it (Esc or Close to dismiss). Compact 2 / 3 / 4 / All controls filter the grid to colours that appear in combinations of that size, and the panel lists only those plates; the choice is kept in `?size=2` (or 3 or 4). A plate can also be opened directly at `index.html#combo-46`. Colours are addressable as `#color-12` (book order, 1–159) or `#color-burnt-sienna`. Older `swatches.html` links still work: that file redirects to `index.html` and keeps `?size=` and the `#` hash.
+The homepage is a single grid of all 159 colours, sized to fit the window without scrolling on desktop and tablet. On narrow (mobile) screens the grid column may scroll; the title and the About footer stay in view. Hover a swatch to see its name at the top of the page. On a desktop pointer, the swatch also gets a 1px white frame and a straight leader line from the top-centre of the swatch to the centre of the name, each colour at a slightly different angle. The line stops just short of the letters. The line and frame are not shown on touch or phone, and they clear with the name when you click, when a popup is open, or when the pointer leaves the grid. Click a colour to copy its hex and open a panel of every plate that uses it (Esc or Close to dismiss); the hover name clears on click and stays clear after the panel closes until you move onto a swatch again. Compact 2 / 3 / 4 / All controls filter the grid to colours that appear in combinations of that size, and the panel lists only those plates; the choice is kept in `?size=2` (or 3 or 4). A plate can also be opened directly at `index.html#combo-46`. Colours are addressable as `#color-12` (book order, 1–159) or `#color-burnt-sienna`. Older `swatches.html` links still work: that file redirects to `index.html` and keeps `?size=` and the `#` hash.
 
 On the grid, click a colour to copy its hex and open its plates. Inside a combination plate (`#combo-N`), copying is only through the Copy hex and Copy values buttons. Copy values copies a single line:
 
@@ -20,7 +20,7 @@ Optional: if you serve the folder over `http` (for example `python3 -m http.serv
 
 ## Data and credit
 
-The About panel — opened from the About link on the right of the footer — carries the same credits.
+The About panel — opened from the About link on the right of the footer — is written in `index.html` (see [Editing the About text](#editing-the-about-text)) and carries the same credits.
 
 Sanzo Wada, *A Dictionary of Color Combinations*, 1933 (six volumes). The 1933 plates are in the public domain by age, according to [colorcombinations.org/copyright](https://colorcombinations.org/copyright/). The modern Seigensha reprint (2010) is under copyright; this site does not copy its scans or text. This project is not affiliated with, endorsed by, or connected to Seigensha Art Publishing or the Wada estate.
 
@@ -40,6 +40,10 @@ To rebuild `js/data.js` after updating the files in `source-data/`:
 python3 scripts/build-data.py
 ```
 
+## Editing the About text
+
+Open `index.html` and find the block marked `ABOUT TEXT`. That is the About panel, written as ordinary HTML (`h2`, `p`, `a`, `em`, `ul` / `li`). Edit the text between the start and end comments; there is no build step, and the same wording appears whether you double-click the file or serve the folder.
+
 ## Typeface
 
 The interface uses Courier (`Courier, "Courier New", monospace`). A local copy of [EB Garamond](https://github.com/georgd/EB-Garamond) (SIL Open Font License; see `fonts/OFL.txt`) remains in `fonts/` but is not applied.
@@ -51,7 +55,7 @@ All layout knobs live together at the top of `:root` in `css/base.css`. The page
 - **Page margins** (`--page-top`, `--page-bottom`, `--page-left`, `--page-right`) are the space from each window edge to the first or last element. Each edge has its own value, so you can change one side without touching the others.
 - **`--space`** is the one gap *between* elements: the nav underline to the filters, the filters to the grid, and the grid to the footer line. The colour-to-combos gap and the Close-button inset in a popup follow `--space` as well.
 
-`--popup-top` follows `--header-bottom` (the measured bottom of `.site-header`, including its underline, set in `js/common.js`). `--popup-bottom` is measured the same way from the top of `.site-footer` (including its top rule). Every popup meets those two rules with no gap, so the title and the About footer stay visible and clickable. `--popup-inset` is derived from those measurements plus snapped `--popup-left` and `--popup-right` (which follow the page margins). Prefer editing the page margins rather than `--popup-inset` itself. `--popup-outline` is the colour of the 1px frame drawn on top of every popup (colour, `#combo-N`, and About).
+`--popup-top` follows `--header-bottom` (the measured bottom of `.site-header`, including its underline, set in `js/common.js`). `--popup-bottom` is measured the same way from the top of `.site-footer` (including its top rule). Every popup meets those two rules with no gap, so the title and the About footer stay visible and clickable. `--popup-inset` is derived from those measurements plus snapped `--popup-left` and `--popup-right` (which follow the page margins). Prefer editing the page margins rather than `--popup-inset` itself. `--popup-outline` is the colour of the 1px frame drawn on top of every popup (colour, `#combo-N`, and About). `--hover-line` and `--hover-line-width` are the colour and thickness of the hover swatch frame and of the leader line up to the name; they follow `--popup-outline` and 1px by default. `--hover-leader-gap` is how far short of the name the line stops, measured along the line.
 
 On viewports narrower than `--mobile-max` (599px), the stylesheet itself reduces the page margins and `--space`. Below `--popup-full-max` (640px), popups keep their inset between the nav and footer rules (they no longer go full-bleed). Those two pixel values are also written in the `@media` queries (CSS cannot read custom properties in `@media`); if you change the variables, update the queries to match. The swatches-page script reads `--mobile-max` and `--swatch-min-chip`.
 
@@ -73,17 +77,20 @@ On viewports narrower than `--mobile-max` (599px), the stylesheet itself reduces
 | `--popup-right` | `css/base.css` 73 | measured (follows `--page-right`) | Right inset of popups, snapped the same way. | Leave this to the script; change `--page-right` instead. |
 | `--popup-inset` | `css/base.css` 81 | `var(--popup-top) var(--popup-right) var(--popup-bottom) var(--popup-left)` | Size and position of the colour, combination, and About popups. | Prefer changing the page margins. |
 | `--popup-outline` | `css/base.css` 85 | `var(--ink)` | Colour of the 1px frame on every popup. Painted on a `::after` above the colour field and combo plate so they cannot cover it. | Leave as `var(--ink)`, or any light value. |
-| `--swatch-grid-gap` | `css/base.css` 88 | `2px` | Gap between chips on the colour grid (CSS and the layout script). | `0`–`8px`. Larger gaps make chips smaller; the desktop grid still tries to fit all 159 without scrolling. |
-| `--swatch-min-chip` | `css/base.css` 91 | `36px` | Target chip width the script uses to pick a column count on mobile. | `24px`–`48px`. Only affects narrow screens. |
-| `--combo-box-gap` | `css/base.css` 94 | `var(--space)` | Space between the colour field and the combos area in the colour popup. Follows `--space`. The combos box uses the page background (`--paper`). | Prefer leaving it as `var(--space)`. |
-| `--combo-strip-height` | `css/base.css` 97 | `2.15rem` | Height of each compact combination strip in the colour popup. | `1.5rem`–`3rem`. One colour (Black) has 23 combinations, so tall strips wrap sooner. |
-| `--combo-strip-width` | `css/base.css` 98 | `5.25rem` | Width of each compact combination strip. | `3.5rem`–`8rem`. Same wrapping caution as height. |
-| `--combo-strip-gap` | `css/base.css` 99 | `0.35rem` | Gap between those strips. | `0.15rem`–`0.75rem`. |
-| `--close-inset` | `css/base.css` 102 | `var(--space)` | Offset of every Close button from the bottom-right of its panel. Follows `--space`. | Prefer leaving it as `var(--space)`. |
-| `--mobile-max` | `css/base.css` 106 | `599px` | Below this width the colour grid may scroll, and page margins shrink. Also read by `js/swatches.js`. | Update the `@media (max-width: 599px)` queries to the same number. |
-| `--popup-full-max` | `css/base.css` 107 | `640px` | Below this width the popup shadow is dropped; panels still start below the nav and stop at the footer. | Update the `@media (max-width: 640px)` queries to the same number. |
+| `--hover-line` | `css/base.css` 91 | `var(--popup-outline)` | Colour of the hover swatch frame and of the leader line to the name. Fine pointer only. | Leave as `var(--popup-outline)`, or any light value. |
+| `--hover-line-width` | `css/base.css` 92 | `1px` | Thickness of that frame and line. | `1px`–`2px`. Thicker than 2px starts to eat the chips. |
+| `--hover-leader-gap` | `css/base.css` 93 | `4px` | Clearance along the leader line, just before the name, so the line does not run through the letters. | `2px`–`10px`. |
+| `--swatch-grid-gap` | `css/base.css` 96 | `2px` | Gap between chips on the colour grid (CSS and the layout script). | `0`–`8px`. Larger gaps make chips smaller; the desktop grid still tries to fit all 159 without scrolling. |
+| `--swatch-min-chip` | `css/base.css` 99 | `36px` | Target chip width the script uses to pick a column count on mobile. | `24px`–`48px`. Only affects narrow screens. |
+| `--combo-box-gap` | `css/base.css` 102 | `var(--space)` | Space between the colour field and the combos area in the colour popup. Follows `--space`. The combos box uses the page background (`--paper`). | Prefer leaving it as `var(--space)`. |
+| `--combo-strip-height` | `css/base.css` 105 | `2.15rem` | Height of each compact combination strip in the colour popup. | `1.5rem`–`3rem`. One colour (Black) has 23 combinations, so tall strips wrap sooner. |
+| `--combo-strip-width` | `css/base.css` 106 | `5.25rem` | Width of each compact combination strip. | `3.5rem`–`8rem`. Same wrapping caution as height. |
+| `--combo-strip-gap` | `css/base.css` 107 | `0.35rem` | Gap between those strips. | `0.15rem`–`0.75rem`. |
+| `--close-inset` | `css/base.css` 110 | `var(--space)` | Offset of every Close button from the bottom-right of its panel. Follows `--space`. | Prefer leaving it as `var(--space)`. |
+| `--mobile-max` | `css/base.css` 114 | `599px` | Below this width the colour grid may scroll, and page margins shrink. Also read by `js/swatches.js`. | Update the `@media (max-width: 599px)` queries to the same number. |
+| `--popup-full-max` | `css/base.css` 115 | `640px` | Below this width the popup shadow is dropped; panels still start below the nav and stop at the footer. | Update the `@media (max-width: 640px)` queries to the same number. |
 
-On viewports narrower than 599px, `--page-top`, `--page-bottom`, `--page-left`, `--page-right`, and `--space` shrink to `0.85rem`, `0.85rem`, `1.1rem`, `1.1rem`, and `0.75rem` (`css/base.css` 113–117).
+On viewports narrower than 599px, `--page-top`, `--page-bottom`, `--page-left`, `--page-right`, and `--space` shrink to `0.85rem`, `0.85rem`, `1.1rem`, `1.1rem`, and `0.75rem` (`css/base.css` 121–125).
 
 ## File layout
 
@@ -100,7 +107,7 @@ css/combo.css       Combination plate bands, copy buttons, popup strips
 js/data.js          Embedded dataset (no fetch)
 js/common.js
 js/swatches.js
-js/credits.js       About panel and credits
+js/credits.js       About panel (open, close, and focus)
 sw.js               Optional; used only over http(s)
 manifest.webmanifest
 fonts/              EB Garamond

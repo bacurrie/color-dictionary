@@ -32,9 +32,49 @@ body.about-open .hover-row {
   text-align: center;
   min-width: 0;
   pointer-events: none;
+  z-index: 11;
+}
+
+/* Leader line from a hovered swatch up to the name. Pointer events
+   stay off so it never blocks the grid or filters. */
+.hover-leader {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+  overflow: visible;
+}
+
+.hover-leader path {
+  stroke: var(--hover-line);
+  stroke-width: var(--hover-line-width);
+  fill: none;
+  stroke-linecap: butt;
+  shape-rendering: geometricPrecision;
+  vector-effect: non-scaling-stroke;
+}
+
+body.overlay-open .hover-leader,
+body.about-open .hover-leader {
+  visibility: hidden;
+}
+
+body.overlay-open .chip.is-hover::after,
+body.about-open .chip.is-hover::after {
+  opacity: 0;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .hover-leader {
+    display: none !important;
+  }
 }
 
 .size-filter {
+  position: relative;
+  z-index: 11;
   display: flex;
   align-items: center;
   gap: 0.05rem;
@@ -76,15 +116,6 @@ body.about-open .hover-row {
   line-height: 1.15;
 }
 
-.hover-hex {
-  font-family: var(--sans);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-  line-height: 1.2;
-}
-
 .swatch-grid-wrap {
 
   flex: 1;
@@ -106,6 +137,7 @@ body.page-swatches .chip[hidden] {
 }
 
 body.page-swatches .chip {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -122,10 +154,16 @@ body.page-swatches .chip {
   cursor: pointer;
 }
 
-body.page-swatches .chip:hover {
-  background: inherit;
-  color: inherit;
-  box-shadow: inset 0 0 0 2px rgba(28, 24, 20, 0.45);
+/* 1px frame painted above the swatch, inside its box, so the grid
+   does not shift. Same technique as the popup ::after border. */
+body.page-swatches .chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--hover-line-width) solid var(--hover-line);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
 }
 
 body.page-swatches .chip.is-selected {
@@ -136,6 +174,23 @@ body.page-swatches .chip:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
   z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.page-swatches .chip:hover {
+    background: inherit;
+    color: inherit;
+  }
+
+  body.page-swatches .chip.is-hover::after {
+    opacity: 1;
+  }
+
+  /* The 1px frame, leader line, and name are the focus treatment
+     when the hover effect is on. */
+  body.page-swatches .chip.is-hover:focus-visible {
+    outline: none;
+  }
 }
 
 @media (max-width: 640px) {
