@@ -7,7 +7,7 @@
   flex-direction: column;
 }
 
-/* Sits just above the footer, left-aligned at the page margin.
+/* Sits under the nav rule, left-aligned at the page margin.
    The band is reserved even when the name is empty, so the grid
    does not jump. */
 .hover-row {
@@ -35,7 +35,7 @@ body.about-open .hover-row {
   z-index: 11;
 }
 
-/* Leader line from a hovered swatch down to the name. Pointer
+/* Leader line from a hovered swatch up to the name. Pointer
    events stay off so it never blocks the grid or the footer. */
 .hover-leader {
   position: fixed;
@@ -134,7 +134,7 @@ body.about-open .chip.is-hover::after {
 .swatch-grid-wrap {
   flex: 1;
   min-height: 0;
-  padding: var(--space) var(--page-right) 0 var(--page-left);
+  padding: 0 var(--page-right) var(--space) var(--page-left);
 }
 
 .swatch-grid {
@@ -219,7 +219,7 @@ body.page-swatches .chip:focus-visible {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    padding: var(--space) var(--page-right) 0 var(--page-left);
+    padding: 0 var(--page-right) var(--space) var(--page-left);
   }
 
   .swatch-grid {
@@ -232,16 +232,4 @@ body.page-swatches .chip:focus-visible {
     height: auto;
     aspect-ratio: 1;
   }
-}
-
-/* Test toggle. Add class "text-top-left" to <body> to preview the
-   hover name under the nav (top-left of the content) instead of
-   below the grid. See also the colour-meta rule in popup.css. */
-body.text-top-left .hover-row {
-  order: -1;
-}
-
-body.text-top-left .swatch-grid-wrap {
-  padding-top: 0;
-  padding-bottom: var(--space);
 }

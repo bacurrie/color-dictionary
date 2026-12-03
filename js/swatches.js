@@ -225,9 +225,8 @@
     return tmin;
   }
 
-  /* One straight leader from the swatch's bottom-center toward the
-     centre of the hover name (now below the grid). The angle is
-     only those two points.
+  /* One straight leader from the swatch's top-center toward the
+     centre of the hover name. The angle is only those two points.
      The line stops --hover-leader-gap short of the name box, measured
      along the line, so it does not run through the letters. */
   function syncHoverChrome() {
@@ -258,10 +257,7 @@
     if (isNaN(gap)) gap = 4;
 
     var sx = chipR.left + chipR.width / 2;
-    /* Default: the name sits below the grid, so the line leaves
-       the swatch's bottom-centre. If the name is above the swatch
-       (the text-top-left test toggle), leave from the top-centre. */
-    var sy = (nameR.bottom < chipR.top) ? chipR.top : chipR.bottom;
+    var sy = chipR.top;
     var lx = nameR.left + nameR.width / 2;
     var ly = nameR.top + nameR.height / 2;
     var dx = lx - sx;

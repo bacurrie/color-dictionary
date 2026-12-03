@@ -17,10 +17,6 @@
   <link rel="stylesheet" href="css/swatch.css">
   <link rel="stylesheet" href="css/combo.css">
 </head>
-<!-- Test toggle: add the class "text-top-left" to <body> to move
-     the hover name under the nav (top-left of the content) and the
-     colour-info block in the swatch popup to the top-left of the
-     colour field. The default keeps the hover name below the grid. -->
 <body class="page-swatches">
   <a class="skip" href="#swatch-grid">Skip to swatches</a>
   <header class="site-header">
@@ -28,13 +24,13 @@
   </header>
 
   <main class="swatch-main">
-    <div class="swatch-grid-wrap">
-      <div id="swatch-grid" class="swatch-grid" role="list"></div>
-    </div>
     <div class="hover-row">
       <div class="hover-label" id="hover-label" aria-live="polite">
         <span class="hover-name" id="hover-name"></span>
       </div>
+    </div>
+    <div class="swatch-grid-wrap">
+      <div id="swatch-grid" class="swatch-grid" role="list"></div>
     </div>
   </main>
 
